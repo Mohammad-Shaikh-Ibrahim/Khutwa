@@ -1,114 +1,27 @@
-# Task Manger
+# Task Manager
 
-A modern, feature-rich To-Do List application built with React and Tailwind CSS. This application provides a beautiful and intuitive interface for managing your tasks with advanced features like task prioritization, categorization, and filtering.
+[Open the workspace](https://mohammad-shaikh-ibrahim.github.io/TaskManger/)
 
-<h2 align="left">📸 Demo </h2>
+Plan work in three stages: Backlog, In progress and Completed. Open any task to edit its title, status, priority, due date or label. Deleting a task offers Undo. Search titles and labels, filter by priority, sort by deadline, priority or title, and switch between the board and list.
 
-https://chimerical-scone-5a5e31.netlify.app/
+The overview counts completed tasks, overdue open tasks and open tasks due from today through seven days ahead. Completion rate is the percentage of all tasks marked completed. Search and filters affect the task view while the overview always describes the whole workspace.
 
-![image](https://github.com/user-attachments/assets/dfab02a3-b497-4770-8d29-8783be6ed30a)
+## Local data
 
-## Features
+A new workspace starts with fictional tasks. Changes are stored in this browser under the application-specific key in localStorage. Other tabs on this origin receive storage updates. Existing compatible data from the earlier app on the same origin is read on first use. Different domains and browser profiles have separate storage. There are no accounts or backend services.
 
-- ✨ Modern and responsive UI with dark mode support
-- 📱 Mobile-friendly design
-- 🎨 Beautiful animations and transitions
-- 📊 Task statistics dashboard
-- 🔍 Advanced search and filtering capabilities
-- 📅 Due date management
-- 🏷️ Task categorization
-- ⭐ Priority levels (High, Medium, Low)
-- 🔄 Task sorting options
-- 💾 Local storage persistence
-- 🎯 Task completion tracking
-- 🗑️ Bulk delete operations
+## Development
 
-## Tech Stack
+Use Node.js 24 and npm. The lockfile pins React and React DOM 19.3.1, TypeScript 7.0.2 and Vite 8.4.1.
 
-- React.js
-- Tailwind CSS
-- FontAwesome Icons
-- Context API for state management
-- Local Storage for data persistence
+    npm ci
+    npm run dev
+    npm test
+    npm run build
+    npm run preview
 
-## Project Structure
+The domain model, sample data, date rules and migration are in [src/tasks.ts](src/tasks.ts). [src/main.tsx](src/main.tsx) renders the board, dashboard and filters. [src/Editor.tsx](src/Editor.tsx) uses a native modal dialog for keyboard focus and Escape. [tests/tasks.test.ts](tests/tasks.test.ts) covers deadlines, completion rate and legacy data.
 
-```
-src/
-├── components/
-│   ├── common/
-│   │   ├── Button.jsx
-│   │   ├── Card.jsx
-│   │   ├── Checkbox.jsx
-│   │   ├── IconButton.jsx
-│   │   ├── Input.jsx
-│   │   └── StatsCard.jsx
-│   ├── AddTaskForm.jsx
-│   ├── ConfirmationModal.jsx
-│   ├── ThemeToggle.jsx
-│   └── ToDoList.jsx
-├── contexts/
-│   ├── TasksContext.jsx
-│   └── ThemeContext.jsx
-├── styles/
-│   └── index.css
-└── App.jsx
-```
+## GitHub Pages
 
-## Getting Started
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Mohammad-Shaikh-Ibrahim/ASAL_To_Do_List.git
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Start the development server:
-   ```bash
-   npm run dev
-   ```
-
-4. Open [http://localhost:5173](http://localhost:5173) in your browser.
-
-## Usage
-
-### Adding Tasks
-- Click the "+" button in the bottom right corner
-- Fill in the task details:
-  - Task description
-  - Priority level
-  - Due date (optional)
-  - Category (optional)
-- Click "Add Task" to save
-
-### Managing Tasks
-- Mark tasks as complete/incomplete using the checkbox
-- Set high priority using the star icon
-- Edit task details using the edit button
-- Delete individual tasks using the trash icon
-- Use the search bar to find specific tasks
-- Filter tasks by status or priority
-- Sort tasks by creation date, priority, or alphabetically
-
-### Bulk Operations
-- Delete all completed tasks
-- Delete all tasks
-- View task statistics in the dashboard
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-- [React](https://reactjs.org/)
-- [Tailwind CSS](https://tailwindcss.com/)
-- [FontAwesome](https://fontawesome.com/)
+The Vite base matches the original repository spelling, /TaskManger/. Build with npm run build and publish the contents of dist to the root of the gh-pages branch. Keep source on main.

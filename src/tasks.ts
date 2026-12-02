@@ -1,0 +1,44 @@
+export const stages = ['Backlog', 'In progress', 'Completed'] as const
+export const priorities = ['High', 'Medium', 'Low'] as const
+export type Stage = typeof stages[number]
+export type Priority = typeof priorities[number]
+export interface Task { id: string; title: string; status: Stage; priority: Priority; due: string; label: string }
+export const storageKey = 'taskmanger.workspace.v1'
+export function day(offset = 0, now = new Date()) {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset)
+  return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-')
+}
+export function metrics(tasks: Task[], now = new Date()) {
+  const today = day(0, now), end = day(7, now)
+  const open = tasks.filter(t => t.status !== 'Completed')
+  const completed = tasks.length - open.length
+  return { completed, overdue: open.filter(t => t.due && t.due < today).length, soon: open.filter(t => t.due >= today && t.due <= end).length, rate: tasks.length ? Math.round(100 * completed/tasks.length) : 0 }
+}
+export function seed(): Task[] {
+  const rows: [string,Stage,Priority,number,string][] = [
+    ['Draft the launch announcement','Backlog','Medium',4,'Editorial'],
+    ['Review onboarding research','Backlog','High',1,'Research'],
+    ['Outline the next planning session','Backlog','Low',7,'Operations'],
+    ['Refine the mobile navigation','In progress','High',-1,'Design'],
+    ['Check release accessibility','In progress','Medium',2,'Engineering'],
+    ['Publish the component inventory','Completed','Medium',-2,'Design'],
+    ['Map the onboarding journey','Completed','Low',-3,'Research']]
+  return rows.map(([title,status,priority,offset,label],i)=>({id:'sample-'+i,title,status,priority,due:day(offset),label}))
+}
+export function decode(raw: string, legacy = false): Task[] {
+  const rows: unknown = JSON.parse(raw)
+  if (!Array.isArray(rows)) throw Error('Invalid workspace')
+  return rows.map(row => {
+    const t = legacy ? {id:row.id,title:row.text,status:row.completed?'Completed':'Backlog',priority:priorities.find(p=>p.toLowerCase()===row.priority)??'Medium',due:row.dueDate??'',label:row.category??''} : row
+    if (!t || !['id','title','due','label'].every(k=>typeof t[k]==='string') || !stages.includes(t.status) || !priorities.includes(t.priority)) throw Error('Invalid task')
+    return t
+  })
+}
+export function load() {
+  try {
+    const saved=localStorage.getItem(storageKey)
+    if(saved!==null) return {tasks:decode(saved),error:''}
+    const legacy=localStorage.getItem('tasks')
+    return {tasks:legacy===null?seed():decode(legacy,true),error:''}
+  } catch { return {tasks:[] as Task[],error:'Saved workspace could not be read. Changes are available in this tab only.'} }
+}
