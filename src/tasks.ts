@@ -3,7 +3,7 @@ export const priorities = ['High', 'Medium', 'Low'] as const
 export type Stage = typeof stages[number]
 export type Priority = typeof priorities[number]
 export interface Item { id: string; title: string; done: boolean }
-export interface Task { sprintId?: string; position?: {x:number;y:number}; checklist?: Item[]; id: string; title: string; status: Stage; priority: Priority; due: string; label: string }
+export interface Task { prerequisite?:string; sprintId?: string; position?: {x:number;y:number}; checklist?: Item[]; id: string; title: string; status: Stage; priority: Priority; due: string; label: string }
 export const storageKey = 'taskmanger.workspace.v1'
 export function day(offset = 0, now = new Date()) {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset)
@@ -52,4 +52,31 @@ export function moveTask(tasks: Task[], id: string, status: Stage, before = '') 
   const index = result.findIndex(t=>t.id===before && t.status===status)
   result.splice(index<0 ? result.length : index, 0, {...task,status})
   return result
+}
+
+export function canDepend(tasks: Task[], id: string, prerequisite: string) {
+  const byId = new Map(tasks.map(t => [t.id,t]))
+  const seen = new Set([id])
+  let next: string | undefined = prerequisite
+  while (next) {
+    if (seen.has(next) || !byId.has(next)) return false
+    seen.add(next)
+    next = byId.get(next)?.prerequisite
+  }
+  return true
+}
+export function blocker(tasks: Task[], task: Task) {
+  return task.status === 'Completed' ? undefined : tasks.find(t => t.id === task.prerequisite && t.status !== 'Completed')
+}
+export interface Template {id:string; title:string; priority:Priority; label:string; steps:string[]}
+export function snapshot(task:Task):Template {
+  return {id:crypto.randomUUID(), title:task.title, priority:task.priority, label:task.label, steps:(task.checklist??[]).map(i=>i.title)}
+}
+export function templateDraft(template:Template):Task {
+  return {id:'',title:template.title,priority:template.priority,label:template.label,status:'Backlog',due:'',
+    checklist:template.steps.map(title=>({id:crypto.randomUUID(),title,done:false}))}
+}
+export function weekDates(anchor:Date) {
+  const mondayOffset=(anchor.getDay()+6)%7
+  return Array.from({length:7},(_,i)=>day(i-mondayOffset,anchor))
 }

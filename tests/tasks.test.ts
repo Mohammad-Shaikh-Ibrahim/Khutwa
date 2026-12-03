@@ -24,3 +24,18 @@ test('saved tasks without a checklist survive; board order and checklists round 
  assert.equal(result.at(-1)?.status,'Completed')
  assert.deepEqual(result.at(-1)?.checklist,a.checklist)
 })
+import {blocker,canDepend,snapshot,templateDraft,weekDates} from '../src/tasks.ts'
+test('prerequisites reject indirect cycles and resolve after completion',()=>{
+ const [a,b,c]=seed();b.prerequisite=a.id;c.prerequisite=b.id;const rows=[a,b,c]
+ assert.equal(canDepend(rows,a.id,c.id),false);assert.equal(canDepend(rows,a.id,a.id),false)
+ assert.equal(blocker(rows,b)?.id,a.id);a.status='Completed';assert.equal(blocker(rows,b),undefined)
+})
+test('weekly dates cross years using local calendar dates',()=>{
+ assert.deepEqual(weekDates(new Date(2027,0,1,23)).slice(-3),['2027-01-01','2027-01-02','2027-01-03'])
+})
+test('templates persist as independent snapshots and omit task-specific state',()=>{
+ const task=seed()[0];task.checklist=[{id:'old',title:'Review',done:true}];task.prerequisite='parent';task.sprintId='s';task.status='Completed'
+ const template=JSON.parse(JSON.stringify(snapshot(task)));const a=templateDraft(template),b=templateDraft(template)
+ assert.equal(a.status,'Backlog');assert.equal(a.due,'');assert.equal(a.sprintId,undefined);assert.equal(a.prerequisite,undefined)
+ assert.equal(a.checklist?.[0].done,false);assert.notEqual(a.checklist?.[0].id,b.checklist?.[0].id)
+})

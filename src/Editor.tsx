@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
-import {priorities, stages, type Task, type Priority, type Stage} from './tasks'
+import {canDepend,priorities, stages, type Task, type Priority, type Stage} from './tasks'
 import type {Sprint} from "./Sprints"
-export default function Editor({task,sprints,close,save,remove}:{task:Task;sprints:Sprint[];close:()=>void;save:(t:Task)=>void;remove:()=>void}) {
+export default function Editor({task,tasks,sprints,close,save,remove}:{task:Task;tasks:Task[];sprints:Sprint[];close:()=>void;save:(t:Task)=>void;remove:()=>void}) {
   const [items,setItems]=useState(task.checklist??[])
   const [draft,setDraft]=useState('')
   function addItem(){if(draft.trim()){setItems([...items,{id:crypto.randomUUID(),title:draft.trim(),done:false}]);setDraft('')}}
@@ -11,11 +11,12 @@ export default function Editor({task,sprints,close,save,remove}:{task:Task;sprin
     e.preventDefault()
     const f=new FormData(e.currentTarget), title=String(f.get('title')).trim()
     if(!title){const input=e.currentTarget.elements.namedItem('title') as HTMLInputElement;input.setCustomValidity('Enter a task title.');input.reportValidity();return}
-    save({...task,sprintId:String(f.get("sprint")??"")||undefined,checklist:draft.trim()?[...items,{id:crypto.randomUUID(),title:draft.trim(),done:false}]:items,id:task.id||crypto.randomUUID(),title,status:f.get('status') as Stage,priority:f.get('priority') as Priority,due:String(f.get('due')),label:String(f.get('label')).trim()})
+    save({...task,prerequisite:String(f.get('prerequisite')??'')||undefined,sprintId:String(f.get("sprint")??"")||undefined,checklist:draft.trim()?[...items,{id:crypto.randomUUID(),title:draft.trim(),done:false}]:items,id:task.id||crypto.randomUUID(),title,status:f.get('status') as Stage,priority:f.get('priority') as Priority,due:String(f.get('due')),label:String(f.get('label')).trim()})
   }}>
     <header><h2 id="editor-title">{task.id?'Edit task':'New task'}</h2><button type="button" aria-label="Close editor" onClick={close}>×</button></header>
     <label>Task title<input required name="title" maxLength={180} defaultValue={task.title} onInput={e=>e.currentTarget.setCustomValidity('')}/></label>
     <div className="fields"><label>Status<select aria-label="Status" name="status" defaultValue={task.status}>{stages.map(s=><option key={s}>{s}</option>)}</select></label><label>Priority<select aria-label="Priority" name="priority" defaultValue={task.priority}>{priorities.map(s=><option key={s}>{s}</option>)}</select></label></div>
+    <label>Prerequisite<select name="prerequisite" aria-label="Prerequisite" defaultValue={task.prerequisite??''}><option value="">None</option>{tasks.filter(t=>canDepend(tasks,task.id,t.id)).map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></label>
     <label>Sprint<select name="sprint" aria-label="Assign sprint" defaultValue={task.sprintId??''}><option value="">No sprint</option>{sprints.filter(s=>!s.archived||s.id===task.sprintId).map(s=><option key={s.id} value={s.id}>{s.name}{s.archived?' (archived)':''}</option>)}</select></label>
     <label>Due date<input type="date" name="due" defaultValue={task.due}/></label><label>Label<input name="label" maxLength={48} defaultValue={task.label}/></label>
     <fieldset><legend>Checklist</legend>{items.map(i=><div className="checkrow" key={i.id}><label><input type="checkbox" checked={i.done} onChange={e=>setItems(items.map(x=>x.id===i.id?{...x,done:e.target.checked}:x))}/>{i.title}</label><button type="button" aria-label={'Remove '+i.title} onClick={()=>setItems(items.filter(x=>x.id!==i.id))}>×</button></div>)}

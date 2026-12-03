@@ -39,3 +39,11 @@ Canvas uses the same task records as Board and List. Open a card to edit it. Dra
 Create a sprint with a name, start and end dates, and an optional goal. Select it to see its tasks and completed/total progress. New tasks inherit the selected active sprint. Use the task editor to assign, transfer or remove a task. No sprint shows unassigned work. Archive a sprint from Edit sprint to preserve its tasks and history while closing it to new assignments. Uncheck Archived to reopen it. Sprint dates are inclusive calendar dates; closing a sprint is an explicit action.
 
 Sprint records are stored locally under khutwa.sprints.v1. Existing tasks keep their original storage key and start unassigned. The overview continues to report totals for the entire workspace.
+
+## Dependencies, Calendar and templates
+
+Choose a prerequisite in the task editor. Unfinished cards identify their unfinished prerequisite by name. Completing or removing it clears the warning. Dependencies are advisory. Self-links and cycles are excluded. Deleting a task removes links to it; Undo restores eligible links.
+
+Calendar shows a Monday–Sunday week using local dates. Navigate by week or return to Today. Select a task to edit it, or use a day's plus button to create a task due that day. The weekly agenda on small screens uses the same search, priority, deadline and sprint filters. Undated tasks remain available in the other views.
+
+Open Templates to save a snapshot of an existing task, remove a template or start a new task from one. Each draft copies the title, priority, label and checklist text. Checklist items get fresh IDs and start unchecked. Save the draft to create a new backlog task. Dependencies, sprint membership and deadlines start empty. Templates persist locally under khutwa.templates.v1.
