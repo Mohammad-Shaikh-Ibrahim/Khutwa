@@ -302,4 +302,5 @@ Object.assign(arabic,{
   "Confirm import": "تأكيد الاستيراد",
   "Pace compares the completed share with the share of calendar days elapsed.": "تقارن الوتيرة نسبة المهام المكتملة بنسبة الأيام المنقضية من الدورة."
 })
+arabic["Move between stages here. For manual ordering, clear filters and choose Manual."]="يمكنك نقل المهام بين المراحل. لترتيب البطاقات يدويًا، أزل المرشحات واختر الترتيب اليدوي."
 export function tr(text:string){return document.documentElement.lang==="ar" ? arabic[text] ?? text : text}
