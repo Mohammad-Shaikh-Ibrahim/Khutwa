@@ -88,3 +88,33 @@ test('legacy and planner fields round trip with invalid flags and civil dates re
   for(const task of [original,planned])assert.deepEqual(decode(JSON.stringify([task])),[task])
   for(const bad of [{starred:'yes'},{archived:1},{planDate:'2027-02-29'}])assert.throws(()=>decode(JSON.stringify([{...original,...bad}])))
 })
+
+import {recordChanges,emptyOperations,readOperations} from '../src/operations.ts'
+import {sprintPace} from '../src/pace.ts'
+import {importRows} from '../src/csv.ts'
+test('history captures deletions and preserves old board settings without synthetic activity',()=>{
+ const [a,b]=seed()
+ assert.deepEqual(readOperations(undefined),emptyOperations())
+ assert.equal(recordChanges([a],[{...a,tableId:'main'}],emptyOperations()).activity.length,0)
+ const ops=recordChanges([a,b],[{...a,archived:true}],emptyOperations())
+ assert.deepEqual(ops.activity.map(e=>e.kind),['Archived','Deleted'])
+ assert.throws(()=>readOperations({...ops,limits:{Backlog:0}}))
+})
+test('work dates and milestone deadlines survive storage and reject invalid ranges',()=>{
+ const row={...seed()[0],due:'2028-03-01',start:'2028-02-29',milestone:true,workLog:[{id:'a',date:'2028-02-29',minutes:45}]}
+ assert.deepEqual(decode(JSON.stringify([row])),[row])
+ for(const change of [{due:''},{start:'2028-03-02'},{workLog:[{id:'a',date:'2027-02-29',minutes:1}]}])assert.throws(()=>decode(JSON.stringify([{...row,...change}])))
+})
+test('pace treats dates as civil days and handles empty and completed scopes',()=>{
+ const rows=[{...seed()[0],status:'Backlog' as const}]
+ assert.equal(sprintPace('2026-12-31','2027-01-02',rows,'2027-01-01'),'Behind elapsed days')
+ assert.equal(sprintPace('2026-12-31','2027-01-02',[], '2027-01-03'),'No assigned tasks')
+ assert.equal(sprintPace('2026-12-31','2027-01-02',rows,'2027-01-03'),'Ended with open tasks')
+})
+test('CSV import uses fresh IDs, supports quoted fields, rejects invalid or ambiguous input',()=>{
+ const source=tableCsv([{...seed()[0],title:'Plan "A", B',due:'2028-02-29',sprintId:'s'}],new Map([['s','Sprint']]))
+ const sprints=[{id:'s',name:'Sprint'}],first=importRows(source,sprints)[0]
+ assert.equal(first.title,'Plan "A", B');assert.notEqual(first.id,importRows(source,sprints)[0].id)
+ for(const bad of [source.replace('2028-02-29','2027-02-29'),source+'bad',source.replace('Task','Other')])assert.throws(()=>importRows(bad,sprints))
+ assert.throws(()=>importRows(source,[...sprints,...sprints]))
+})

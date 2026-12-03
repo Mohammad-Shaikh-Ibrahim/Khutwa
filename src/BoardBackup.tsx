@@ -9,11 +9,11 @@ export default function BoardBackup({board,activate}:{board:BoardInfo;activate:(
   function exportBoard(){try{
     const tasks=load(scoped(storageKey,board.id));if(tasks.error)throw Error(tasks.error)
     const read=(key:string)=>JSON.parse(localStorage.getItem(scoped(key,board.id))??'[]')
-    const json=JSON.stringify({format:'khutwa-board',version:1,board,tasks:tasks.tasks,sprints:read('khutwa.sprints.v1'),templates:read('khutwa.templates.v1'),views:read('khutwa.views.v1')},null,2)
+    const json=JSON.stringify({format:'khutwa-board',version:1,board,operations:tasks.operations,tasks:tasks.tasks,sprints:read('khutwa.sprints.v1'),templates:read('khutwa.templates.v1'),views:read('khutwa.views.v1')},null,2)
     validate(json);const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=board.name+'-board.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setError('')
   }catch{setError('Could not export a valid board backup.')}}
   function restore(){if(!preview)return;const id=crypto.randomUUID(),written:string[]=[]
-    try{for(const [key,value] of [[storageKey,preview.tasks],['khutwa.sprints.v1',preview.sprints],['khutwa.templates.v1',preview.templates],['khutwa.views.v1',preview.views]] as const){const k=scoped(key,id);localStorage.setItem(k,JSON.stringify(value));written.push(k)}
+    try{for(const [key,value] of [[storageKey,{version:2,tasks:preview.tasks,operations:preview.operations}],['khutwa.sprints.v1',preview.sprints],['khutwa.templates.v1',preview.templates],['khutwa.views.v1',preview.views]] as const){const k=scoped(key,id);localStorage.setItem(k,JSON.stringify(value));written.push(k)}
       activate({...preview.board,id,name:preview.board.name+' (restored)'});dialog.current?.close()
     }catch{for(const k of written)localStorage.removeItem(k);setError('Restore failed. Your existing boards are intact.')}
   }

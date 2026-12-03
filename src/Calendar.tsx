@@ -18,8 +18,8 @@ export default function Calendar({tasks,open,create,schedule,notice,dateFilter}:
   const [chosen,setChosen]=useState(''),[target,setTarget]=useState(()=>day())
   const dates=weekDates(new Date(anchor+'T12:00:00'))
   const undated=tasks.filter(t=>!t.due)
-  const grouped=dates.map(date=>tasks.filter(t=>t.due===date))
-  const count=grouped.reduce((n,rows)=>n+rows.length,0)
+  const grouped=dates.map(date=>tasks.filter(t=>t.due===date||t.start===date))
+  const count=tasks.filter(t=>dates.includes(t.due)).length
   function go(date:string){if(date){setAnchor(date);setTarget(date)}}
   return <section className="planner" aria-label={tr("Due date calendar")}>
     <header className="planner-head"><div><h3 aria-live="polite">{format(dates[0],{month:'short',day:'numeric'})} – {format(dates[6],{month:'short',day:'numeric',year:'numeric'})}</h3><small>{count} {tr(count===1?'task':'tasks')}{" "+tr("due this week")+""}</small></div>
@@ -29,7 +29,7 @@ export default function Calendar({tasks,open,create,schedule,notice,dateFilter}:
     <div className="week">{dates.map((date,i)=><section key={date} className="daycell" aria-label={date} aria-current={date===day()?'date':undefined}>
       <header><div className="day-title"><small>{format(date,{weekday:'short'})}</small><strong>{Number(date.slice(-2))}</strong>{date===day()&&<b>{tr("Today")}</b>}</div>
       <button aria-label={tr('Create task on')+' '+date} onClick={()=>create(date)}>+</button></header>
-      <div className="events">{grouped[i].map(t=><button key={t.id} className="calendar-task" onClick={()=>open(t)}><strong>{t.title}</strong><small>{tr(t.status)}</small></button>)}
+      <div className="events">{grouped[i].map(t=><button key={t.id} className="calendar-task" onClick={()=>open(t)}><strong>{t.title}</strong><small>{t.milestone?tr("Milestone")+" · ":""}{t.start===date?tr("Start date")+" · ":""}{tr(t.status)}</small></button>)}
       {!grouped[i].length&&<small className="free-day">{tr("No tasks due")}</small>}</div></section>)}</div>
     <section className="schedule-panel"><div><h3>{tr("Schedule an undated task")}</h3><small>{dateFilter!=='All dates'?tr('Choose All dates in the deadline filter to see undated tasks.'):undated.length?tr('Choose a task and its due date.'):tr('No undated tasks match this table and its filters.')}</small></div>
     {undated.length>0&&<form onSubmit={e=>{e.preventDefault();const t=undated.find(t=>t.id===chosen);if(t&&target&&schedule(t,target)){setChosen('');go(target)}}}>

@@ -1,3 +1,6 @@
+import CsvImport from './CsvImport'
+import BoardReview from './BoardReview'
+import {recordChanges,type Operations} from './operations'
 import Shortcuts from './Shortcuts'
 import {tr} from './locale'
 import {useEffect,useState,type ReactNode} from 'react'
@@ -15,7 +18,7 @@ import Canvas from './Canvas'
 import {Sprints,readSprints,sprintKey,type Sprint} from './Sprints'
 import Move from './Move'
 import Editor from './Editor'
-import {duplicateDraft,blocker,canDepend,day,decode,load,metrics,moveTask,recurringTransitions,priorities,stages,storageKey,type Task} from './tasks'
+import {duplicateDraft,blocker,canDepend,day,load,metrics,moveTask,recurringTransitions,priorities,stages,storageKey,type Task} from './tasks'
 import './style.css'
 
 function App({board,table,controls,jump}:{jump:Jump|null;board:BoardInfo;table:TableInfo;controls:ReactNode}){
@@ -23,19 +26,29 @@ function App({board,table,controls,jump}:{jump:Jump|null;board:BoardInfo;table:T
   const taskKey=namespace(storageKey),sprintsKey=namespace(sprintKey)
   const belongs=(t:Task)=>(t.tableId??'main')===table.id
   const [initial]=useState(()=>load(taskKey)),[allTasks,setTasks]=useState(initial.tasks),[error,setError]=useState(initial.error)
+  const [operations,setOperations]=useState(initial.operations)
   const tableRows=allTasks.filter(belongs), tasks=tableRows.filter(t=>!t.archived), archived=tableRows.filter(t=>t.archived)
   const [stars,setStars]=useState(false)
   const [query,setQuery]=useState(''),[priority,setPriority]=useState('All priorities'),[sort,setSort]=useState('Manual'),[view,setView]=useState('Board')
   const [editor,setEditor]=useState<Task|null>(null),[deleted,setDeleted]=useState<{task:Task;dependents:string[]}|null>(null)
-  useEffect(()=>{const sync=(e:StorageEvent)=>{if(e.key===taskKey&&e.newValue!==null){try{setTasks(decode(e.newValue))}catch{setError('Could not read the updated workspace.')}}};window.addEventListener('storage',sync);return ()=>window.removeEventListener('storage',sync)},[taskKey])
+  useEffect(()=>{const sync=(e:StorageEvent)=>{if(e.key===taskKey&&e.newValue!==null){try{const latest=load(taskKey);if(latest.error)throw Error();setTasks(latest.tasks);setOperations(latest.operations)}catch{setError('Could not read the updated workspace.')}}};window.addEventListener('storage',sync);return ()=>window.removeEventListener('storage',sync)},[taskKey])
+  function saveLimits(limits:Operations['limits']){
+    try{
+      const latest=load(taskKey);if(latest.error)throw Error()
+      if(JSON.stringify(latest.operations.limits)!==JSON.stringify(operations.limits)){setOperations(latest.operations);setError('This table changed in another tab. Review it and try again.');return}
+      const ops={...latest.operations,limits}
+      localStorage.setItem(taskKey,JSON.stringify({version:2,tasks:latest.tasks,operations:ops}));setOperations(ops)
+    }catch{setError('Could not save task changes in this browser.')}
+  }
   function change(next:Task[], retained=archived){
     if(initial.error)return false
+    if(next.some(t=>t.start&&t.due&&t.start>t.due)){setError('Invalid start date');return false}
     try{
       const latest=load(taskKey)
       if(latest.error)throw Error(latest.error)
       if(JSON.stringify(latest.tasks.filter(belongs))!==JSON.stringify(tableRows)){setTasks(latest.tasks);setError('This table changed in another tab. Review it and try again.');return false}
       const merged=[...latest.tasks.filter(t=>!belongs(t)),...retained,...recurringTransitions(tasks,next).map(t=>({...t,tableId:t.tableId??table.id}))]
-      localStorage.setItem(taskKey,JSON.stringify(merged));setTasks(merged);setError('');return true
+      const ops=recordChanges(latest.tasks,merged,latest.operations);localStorage.setItem(taskKey,JSON.stringify({version:2,tasks:merged,operations:ops}));setOperations(ops);setTasks(merged);setError('');return true
     }catch{setError('Could not save task changes in this browser.');return false}
   }
   const [sprintLoad]=useState(()=>{try{return {rows:readSprints(sprintsKey),error:''}}catch{return {rows:[] as Sprint[],error:'Saved sprints could not be read.'}}})
@@ -77,7 +90,7 @@ function App({board,table,controls,jump}:{jump:Jump|null;board:BoardInfo;table:T
   function newTask(due=''){setEditor({sprintId:sprints.find(s=>s.id===scope&&!s.archived)?.id,id:'',title:'',label:'',status:'Backlog',priority:'Medium',due})}
   function card(t:Task){const blocked=blocker(tasks,t);return <div className="cardwrap" data-task={t.id} key={t.id}>{view==='List'&&checkbox(t)}<button className="task" onClick={()=>setEditor(t)} aria-label={tr('Edit')+' '+t.title}>
     <span className="tasktop"><span className="tag">{t.label||tr('Unlabeled')}</span><span className="edit" aria-hidden="true">↗</span></span>
-    <strong>{t.starred?"★ ":""}{t.title}</strong><span className="meta"><span className={'priority '+t.priority.toLowerCase()}>{tr(t.priority)}</span><span className={t.due&&t.due<day()&&t.status!=='Completed'?'late':''}>{t.due?new Date(t.due+'T12:00:00').toLocaleDateString(document.documentElement.lang,{month:'short',day:'numeric'}):tr('No due date')}</span></span>
+    <strong>{t.milestone?tr("Milestone")+" · ":""}{t.starred?"★ ":""}{t.title}</strong><span className="meta"><span className={'priority '+t.priority.toLowerCase()}>{tr(t.priority)}</span><span className={t.due&&t.due<day()&&t.status!=='Completed'?'late':''}>{t.due?new Date(t.due+'T12:00:00').toLocaleDateString(document.documentElement.lang,{month:'short',day:'numeric'}):tr('No due date')}</span></span>
     {t.estimateMinutes&&<small>{tr("Estimated minutes")} · {t.estimateMinutes}</small>}{blocked&&<small className="blocked">{""+tr("Blocked by")+" "}{blocked.title}</small>}
     {t.checklist?.length ? <small>{""+tr("Checklist ·")+" "}{t.checklist.filter(i=>i.done).length}/{t.checklist.length}</small> : null}
     {view!=='Board'&&<small>{tr(t.status)}</small>}</button>{movable&&<Move task={t} tasks={tasks} move={(stage,before)=>change(moveTask(tasks,t.id,stage,before))}/>}</div>}
@@ -86,9 +99,9 @@ function App({board,table,controls,jump}:{jump:Jump|null;board:BoardInfo;table:T
     {!tasks.length&&<p className="empty">{tr("This table is empty. Choose New task to add its first row.")}</p>}
     <section className="stats" aria-label={tr("Workspace metrics")}>{[['Completed',stats.completed],['Overdue',stats.overdue],['Due within 7 days',stats.soon],['Completion rate',stats.rate+'%']].map(([label,value])=><article key={label}><small>{tr(String(label))}</small><b>{value}</b>{label==='Completion rate'&&<progress aria-label={tr("Completion rate")} value={stats.rate} max="100"/>}</article>)}</section>
     <section aria-labelledby="tasks"><header className="boardhead"><h2 id="tasks">{tr("Task workspace")}</h2><SavedViews storage={namespace('khutwa.views.v1')} table={table.id} filter={{starred:stars,query,priority,focus,sort,view,scope}} apply={apply}/><Templates storeKey={namespace('khutwa.templates.v1')} tasks={tasks} create={setEditor}/><div className="switch">{['Board','Table','List','Canvas','Calendar'].map(v=><button aria-pressed={v===view} key={v} onClick={()=>setView(v)}>{tr(v)}</button>)}</div></header>
-    <Sprints sprints={sprints} tasks={allTasks.filter(t=>!t.archived)} scope={scope} select={setScope} save={saveSprint}/>
+    <BoardReview tasks={allTasks} operations={operations} saveLimits={saveLimits}/><Sprints sprints={sprints} tasks={allTasks.filter(t=>!t.archived)} scope={scope} select={setScope} save={saveSprint}/>
     <div className="tools"><label><input type="checkbox" checked={stars} onChange={e=>setStars(e.target.checked)}/>{tr("Starred only")}</label><label>{tr("Search")}<input aria-label={tr("Search tasks")} type="search" placeholder={tr("Search tasks or labels")} value={query} onChange={e=>setQuery(e.target.value)}/></label><label>{tr("Priority")}<select aria-label={tr("Filter priority")} value={priority} onChange={e=>setPriority(e.target.value)}>{['All priorities',...priorities].map(v=><option key={v} value={v}>{tr(v)}</option>)}</select></label><label>{tr("Deadline")}<select aria-label={tr("Focus dates")} value={focus} onChange={e=>setFocus(e.target.value)}>{['All dates','Today','Overdue'].map(v=><option key={v} value={v}>{tr(v)}</option>)}</select></label><label>{tr("Sort by")}<select aria-label={tr("Sort tasks")}  value={sort} onChange={e=>setSort(e.target.value)}>{['Manual','Due date','Priority','Title'].map(v=><option key={v} value={v}>{tr(v)}</option>)}</select></label></div>
-    {(view==='List'||view==='Table')&&<div className="bulk"><button title={tr("Download all filtered rows in this table")} onClick={exportCsv}>{tr("Export filtered CSV")}</button><label><input type="checkbox" aria-label={tr("Select visible rows")} checked={filtered.length>0&&selected.size===filtered.length} onChange={e=>setPicked(e.target.checked?filtered.map(t=>t.id):[])}/>{" "+tr("Select visible")+""}</label><span>{selected.size}{" "+tr("of")+" "}{filtered.length}{" "+tr("selected ·")+" "}{table.name}</span>
+    {(view==='List'||view==='Table')&&<div className="bulk"><CsvImport table={table.name} sprints={sprints} append={rows=>change([...tasks,...rows])}/><button title={tr("Download all filtered rows in this table")} onClick={exportCsv}>{tr("Export filtered CSV")}</button><label><input type="checkbox" aria-label={tr("Select visible rows")} checked={filtered.length>0&&selected.size===filtered.length} onChange={e=>setPicked(e.target.checked?filtered.map(t=>t.id):[])}/>{" "+tr("Select visible")+""}</label><span>{selected.size}{" "+tr("of")+" "}{filtered.length}{" "+tr("selected ·")+" "}{table.name}</span>
       <select aria-label={tr("Bulk change")} value={bulkValue} onChange={e=>setBulkValue(e.target.value)}><option value="">{tr("Choose change")}</option><optgroup label={tr("Set status")}>{stages.map(s=><option key={s} value={s}>{tr(s)}</option>)}</optgroup><optgroup label={tr("Set priority")}>{priorities.map(s=><option key={s} value={s}>{tr(s)}</option>)}</optgroup></select>
       <button disabled={!selected.size||!bulkValue} onClick={()=>{const result=batch(tasks,selected,bulkValue);if(change(result.rows)){if(result.patches.length)setUndo(result.patches);setPicked([]);setBulkValue('')}}}>{tr("Apply to selected")}</button>
       {!!undo.length&&<button onClick={()=>{if(change(revert(tasks,undo)))setUndo([])}}>{tr("Undo bulk change")}</button>}</div>}

@@ -1,9 +1,10 @@
+import {readOperations,emptyOperations} from './operations.ts'
 export const stages = ['Backlog', 'In progress', 'Completed'] as const
 export const priorities = ['High', 'Medium', 'Low'] as const
 export type Stage = typeof stages[number]
 export type Priority = typeof priorities[number]
 export interface Item { id: string; title: string; done: boolean }
-export interface Task { starred?:boolean; archived?:boolean; planDate?:string; notes?:string; estimateMinutes?:number; repeat?:'Daily'|'Weekly'; repeatIssued?:boolean; tableId?:string; prerequisite?:string; sprintId?: string; position?: {x:number;y:number}; checklist?: Item[]; id: string; title: string; status: Stage; priority: Priority; due: string; label: string }
+export interface Task { start?:string; milestone?:boolean; workLog?:{id:string;date:string;minutes:number}[]; starred?:boolean; archived?:boolean; planDate?:string; notes?:string; estimateMinutes?:number; repeat?:'Daily'|'Weekly'; repeatIssued?:boolean; tableId?:string; prerequisite?:string; sprintId?: string; position?: {x:number;y:number}; checklist?: Item[]; id: string; title: string; status: Stage; priority: Priority; due: string; label: string }
 export const storageKey = 'taskmanger.workspace.v1'
 export function day(offset = 0, now = new Date()) {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset)
@@ -34,6 +35,9 @@ export function decode(raw: string, legacy = false): Task[] {
     if (!t || !['id','title','due','label'].every(k=>typeof t[k]==='string') || !stages.includes(t.status) || !priorities.includes(t.priority)) throw Error('Invalid task')
     if([t.starred,t.archived].some(v=>v!==undefined&&typeof v!=='boolean'))throw Error('Invalid task flags')
     if(t.planDate!==undefined&&(!/^\d{4}-\d{2}-\d{2}$/.test(t.planDate)||day(0,new Date(t.planDate+'T12:00:00'))!==t.planDate))throw Error('Invalid planner date')
+    if(t.start!==undefined&&(!/^\d{4}-\d{2}-\d{2}$/.test(t.start)||day(0,new Date(t.start+'T12:00:00'))!==t.start||t.due&&t.start>t.due))throw Error('Invalid start date')
+    if(t.milestone!==undefined&&(typeof t.milestone!=='boolean'||t.milestone&&!t.due))throw Error('Milestones need a due date')
+    if(t.workLog!==undefined&&(!Array.isArray(t.workLog)||new Set(t.workLog.map((x:{id:string})=>x?.id)).size!==t.workLog.length||t.workLog.some((x:{id:string;date:string;minutes:number})=>!x||typeof x.id!=='string'||!x.id||!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||day(0,new Date(x.date+'T12:00:00'))!==x.date||!Number.isInteger(x.minutes)||x.minutes<1||x.minutes>1440)))throw Error('Invalid work log')
     if(t.notes!==undefined && (typeof t.notes!=='string'||t.notes.length>8000))throw Error('Invalid notes')
     if(t.estimateMinutes!==undefined && (!Number.isSafeInteger(t.estimateMinutes)||t.estimateMinutes<1||t.estimateMinutes>100000))throw Error('Invalid estimate')
     if(t.repeat!==undefined&&!['Daily','Weekly'].includes(t.repeat)||t.repeatIssued!==undefined&&typeof t.repeatIssued!=='boolean')throw Error('Invalid repeat rule')
@@ -44,11 +48,16 @@ export function decode(raw: string, legacy = false): Task[] {
 export function load(key=storageKey) {
   try {
     const saved=localStorage.getItem(key)
-    if(saved!==null) return {tasks:decode(saved),error:''}
-    if(key!==storageKey)return {tasks:[] as Task[],error:''}
+    if(saved!==null){
+      const data=JSON.parse(saved)
+      if(Array.isArray(data))return {tasks:decode(saved),operations:emptyOperations(),error:''}
+      if(data?.version!==2)throw Error('Invalid workspace')
+      return {tasks:decode(JSON.stringify(data.tasks)),operations:readOperations(data.operations),error:''}
+    }
+    if(key!==storageKey)return {operations:emptyOperations(),tasks:[] as Task[],error:''}
     const legacy=localStorage.getItem('tasks')
-    return {tasks:legacy===null?seed():decode(legacy,true),error:''}
-  } catch { return {tasks:[] as Task[],error:'Saved workspace could not be read. Changes are available in this tab only.'} }
+    return {operations:emptyOperations(),tasks:legacy===null?seed():decode(legacy,true),error:''}
+  } catch { return {operations:emptyOperations(),tasks:[] as Task[],error:'Saved workspace could not be read. Changes are available in this tab only.'} }
 }
 
 export function moveTask(tasks: Task[], id: string, status: Stage, before = '') {

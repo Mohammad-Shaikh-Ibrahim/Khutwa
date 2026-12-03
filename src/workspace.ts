@@ -5,7 +5,8 @@ import type {Sprint} from './Sprints'
 export interface Filter {starred?:boolean;query:string;priority:string;focus:string;sort:string;view:string;scope:string}
 export interface Saved extends Filter {id:string;name:string;tableId:string}
 export const defaults:Filter={query:'',priority:'All priorities',focus:'All dates',sort:'Manual',view:'Board',scope:''}
-export interface Backup {format:'khutwa-board';version:1;board:BoardInfo;tasks:Task[];sprints:Sprint[];templates:Template[];views:Saved[]}
+import {readOperations,type Operations} from './operations.ts'
+export interface Backup {operations?:Operations;format:'khutwa-board';version:1;board:BoardInfo;tasks:Task[];sprints:Sprint[];templates:Template[];views:Saved[]}
 const id=(x:unknown)=>typeof x==='string'&&x.length>0
 const text=(x:unknown)=>typeof x==='string'
 function ids(items:{id:string}[]){if(!Array.isArray(items)||items.some(x=>!x||!id(x.id))||new Set(items.map(x=>x.id)).size!==items.length)throw Error('Missing or duplicate IDs');return new Set(items.map(x=>x.id))}
@@ -34,6 +35,7 @@ export function validate(raw:string):Backup{
     }
     for(const k of path)checked.add(k)
   }
+  readOperations(b.operations)
   return b
 }
 export type Patch={id:string;field:'priority'|'status';before:string;after:string}
