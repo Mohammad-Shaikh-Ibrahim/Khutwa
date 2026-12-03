@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#382d42">
-  <title>Khutwa Board · Workspace</title>
+  <title>Khutwa</title>
   <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%khutwa-mark.png">
   <link rel="icon" type="image/svg+xml" href="%BASE_URL%khutwa-mark.svg">
   <script>
     try {
+      if(localStorage.getItem('khutwa.language')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';document.title='خطوة'}
       const saved = localStorage.getItem('khutwa.theme');
       if (saved === 'Light' || saved === 'Dark') document.documentElement.dataset.theme = saved.toLowerCase();
     } catch {}

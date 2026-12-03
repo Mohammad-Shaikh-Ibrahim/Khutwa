@@ -3,7 +3,7 @@ export const priorities = ['High', 'Medium', 'Low'] as const
 export type Stage = typeof stages[number]
 export type Priority = typeof priorities[number]
 export interface Item { id: string; title: string; done: boolean }
-export interface Task { repeat?:'Daily'|'Weekly'; repeatIssued?:boolean; tableId?:string; prerequisite?:string; sprintId?: string; position?: {x:number;y:number}; checklist?: Item[]; id: string; title: string; status: Stage; priority: Priority; due: string; label: string }
+export interface Task { notes?:string; estimateMinutes?:number; repeat?:'Daily'|'Weekly'; repeatIssued?:boolean; tableId?:string; prerequisite?:string; sprintId?: string; position?: {x:number;y:number}; checklist?: Item[]; id: string; title: string; status: Stage; priority: Priority; due: string; label: string }
 export const storageKey = 'taskmanger.workspace.v1'
 export function day(offset = 0, now = new Date()) {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset)
@@ -32,6 +32,8 @@ export function decode(raw: string, legacy = false): Task[] {
   return rows.map(row => {
     const t = legacy ? {id:row.id,title:row.text,status:row.completed?'Completed':'Backlog',priority:priorities.find(p=>p.toLowerCase()===row.priority)??'Medium',due:row.dueDate??'',label:row.category??''} : row
     if (!t || !['id','title','due','label'].every(k=>typeof t[k]==='string') || !stages.includes(t.status) || !priorities.includes(t.priority)) throw Error('Invalid task')
+    if(t.notes!==undefined && (typeof t.notes!=='string'||t.notes.length>8000))throw Error('Invalid notes')
+    if(t.estimateMinutes!==undefined && (!Number.isSafeInteger(t.estimateMinutes)||t.estimateMinutes<1||t.estimateMinutes>100000))throw Error('Invalid estimate')
     if(t.repeat!==undefined&&!['Daily','Weekly'].includes(t.repeat)||t.repeatIssued!==undefined&&typeof t.repeatIssued!=='boolean')throw Error('Invalid repeat rule')
     if (t.checklist !== undefined && (!Array.isArray(t.checklist) || !t.checklist.every((i: Item)=>i && typeof i.id==='string' && typeof i.title==='string' && typeof i.done==='boolean'))) throw Error('Invalid checklist')
     return t

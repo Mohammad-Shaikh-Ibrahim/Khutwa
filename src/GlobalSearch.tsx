@@ -1,9 +1,10 @@
+import {tr} from './locale'
 import {useEffect,useRef,useState} from 'react'
 import {load,storageKey} from './tasks'
 import type {BoardInfo} from './Boards'
 
 export interface Jump {board:string;table:string;task:string;key:string}
-interface Result {board:BoardInfo;table:string;tableName:string;id:string;title:string;label:string}
+interface Result {board:BoardInfo;table:string;tableName:string;id:string;title:string;label:string;notes?:string}
 export default function GlobalSearch({boards,jump}:{boards:BoardInfo[];jump:(j:Jump)=>void}){
   const ref=useRef<HTMLDialogElement>(null),input=useRef<HTMLInputElement>(null)
   const [query,setQuery]=useState(''),[results,setResults]=useState<Result[]>([]),[warning,setWarning]=useState('')
@@ -14,7 +15,7 @@ export default function GlobalSearch({boards,jump}:{boards:BoardInfo[];jump:(j:J
       const data=load(board.id==='original'?storageKey:storageKey+'.'+board.id)
       if(data.error){unreadable=true;continue}
       const names=new Map(board.tables.map(t=>[t.id,t.name]))
-      for(const task of data.tasks){const table=task.tableId??'main';if(names.has(table))found.push({board,table,tableName:names.get(table)!,id:task.id,title:task.title,label:task.label})}
+      for(const task of data.tasks){const table=task.tableId??'main';if(names.has(table))found.push({board,table,tableName:names.get(table)!,id:task.id,title:task.title,label:task.label,notes:task.notes})}
     }
     setWarning(unreadable?'Some boards could not be read.':'');setResults(found);setQuery('');ref.current?.showModal();input.current?.focus()
   }
@@ -23,10 +24,10 @@ export default function GlobalSearch({boards,jump}:{boards:BoardInfo[];jump:(j:J
     if(e.target instanceof HTMLElement&&(e.target.isContentEditable||e.target.closest('input,textarea,select')))return
     e.preventDefault();show()
   }window.addEventListener('keydown',key);return ()=>window.removeEventListener('keydown',key)},[boards])
-  const matches=query.trim()?results.filter(r=>[r.title,r.label,r.board.name,r.tableName].join(' ').toLowerCase().includes(query.trim().toLowerCase())):[]
-  return <><button onClick={show} title="Search active boards (Ctrl/⌘ K)">Find task</button><dialog ref={ref} aria-label="Find task"><header><h2>Find task</h2><button aria-label="Close search" onClick={()=>ref.current?.close()}>×</button></header>
-    <label>Search active boards<input type="search" ref={input} value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='ArrowDown')ref.current?.querySelector<HTMLButtonElement>('.jump-result')?.focus()}}/></label>
+  const matches=query.trim()?results.filter(r=>[r.title,r.label,r.notes,r.board.name,r.tableName].join(' ').toLowerCase().includes(query.trim().toLowerCase())):[]
+  return <><button onClick={show} title={tr("Search active boards (Ctrl/⌘ K)")}>{tr("Find task")}</button><dialog ref={ref} aria-label={tr("Find task")}><header><h2>{tr("Find task")}</h2><button aria-label={tr("Close search")} onClick={()=>ref.current?.close()}>×</button></header>
+    <label>{tr("Search active boards")}<input type="search" ref={input} value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='ArrowDown')ref.current?.querySelector<HTMLButtonElement>('.jump-result')?.focus()}}/></label>
     <small role="status">{warning||(!query.trim()?'Search by task, label, board or table.':matches.length+' results')}</small>
     {matches.slice(0,50).map(r=><button className="jump-result" key={r.board.id+':'+r.id} onClick={()=>{ref.current?.close();jump({board:r.board.id,table:r.table,task:r.id,key:crypto.randomUUID()})}}>{r.title}<small>{r.board.name} / {r.tableName}</small></button>)}
-    {matches.length>50&&<p>Showing the first 50. Refine your search.</p>}</dialog></>
+    {matches.length>50&&<p>{tr("Showing the first 50. Refine your search.")}</p>}</dialog></>
 }

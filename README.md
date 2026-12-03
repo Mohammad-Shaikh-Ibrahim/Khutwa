@@ -1,4 +1,4 @@
-# Khutwa Board
+# Khutwa | خطوة
 
 [Open the workspace](https://mohammad-shaikh-ibrahim.github.io/KhutwaBoard/)
 
@@ -77,3 +77,5 @@ Table and List offer **Export filtered CSV** for every matching row, in the disp
 Find task (Ctrl/Command+K outside editors) searches active boards by task title, label, board or table. Choose a result to open its editor in the correct table with filters reset. Archived boards are excluded.
 
 Set Repeat on completion to Daily or Weekly. Completing an existing task creates one fresh backlog task in the same table, one or seven calendar days after its due date (or after today if undated). Overdue series advance one occurrence at a time. The new task keeps title, label, priority and checklist text; its checklist is unchecked, and sprint and prerequisite start empty. The completed occurrence stays in history. Undoing or reopening it keeps the new occurrence; completing the original again does not generate a duplicate.
+
+مساحة محلية لتنظيم المهام في لوحات وجداول. اختر العربية من الشريط العلوي. يُحفظ اختيار اللغة في المتصفح.
