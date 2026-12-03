@@ -31,3 +31,11 @@ The Vite base matches the repository name, /KhutwaBoard/. Build with npm run bui
 In manual order, drag the Move handle onto a card to insert before it, or onto a column background to append. Click Move (or press Enter) to choose the destination and position with a keyboard or on touch screens. Clear filters before reordering. Today and Overdue show unfinished dated tasks.
 
 Open a card to add or check off checklist items. Progress appears on the board. The theme follows your system until you use the sun/moon button in the header. Theme choice and tasks persist across reloads. The previous workspace storage key is retained so tasks on the same GitHub Pages origin survive the repository rename.
+
+## Canvas and sprints
+
+Canvas uses the same task records as Board and List. Open a card to edit it. Drag its Position handle to place it on the scrollable surface, use arrow keys on the handle for 16-pixel steps, or open Position to enter coordinates. Task filters hide cards without changing their saved positions.
+
+Create a sprint with a name, start and end dates, and an optional goal. Select it to see its tasks and completed/total progress. New tasks inherit the selected active sprint. Use the task editor to assign, transfer or remove a task. No sprint shows unassigned work. Archive a sprint from Edit sprint to preserve its tasks and history while closing it to new assignments. Uncheck Archived to reopen it. Sprint dates are inclusive calendar dates; closing a sprint is an explicit action.
+
+Sprint records are stored locally under khutwa.sprints.v1. Existing tasks keep their original storage key and start unassigned. The overview continues to report totals for the entire workspace.

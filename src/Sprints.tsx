@@ -1,0 +1,34 @@
+import {useRef,useState} from 'react'
+import {day,type Task} from './tasks'
+
+export interface Sprint {id:string;name:string;goal:string;start:string;end:string;archived:boolean}
+export const sprintKey='khutwa.sprints.v1'
+export function readSprints(): Sprint[] {
+  const rows=JSON.parse(localStorage.getItem(sprintKey)??'[]')
+  if(!Array.isArray(rows)||!rows.every(s=>s&&['id','name','goal','start','end'].every(k=>typeof s[k]==='string')&&typeof s.archived==='boolean'))throw Error('Could not read saved sprints')
+  return rows
+}
+type Props={sprints:Sprint[];tasks:Task[];scope:string;select:(id:string)=>void;save:(s:Sprint)=>void}
+export function Sprints({sprints,tasks,scope,select,save}:Props){
+  const selected=sprints.find(s=>s.id===scope)
+  const members=tasks.filter(t=>t.sprintId===scope)
+  const dialog=useRef<HTMLDialogElement>(null)
+  const [draft,setDraft]=useState<Sprint|null>(null)
+  function open(s:Sprint){setDraft({...s});dialog.current?.showModal()}
+  return <section className="sprints" aria-label="Sprint planning">
+    <div className="sprintbar"><label>Sprint<select aria-label="Sprint filter" value={scope} onChange={e=>select(e.target.value)}>
+      <option value="">All tasks</option><option value="unassigned">No sprint</option>{sprints.map(s=><option key={s.id} value={s.id}>{s.name}{s.archived?' (archived)':''}</option>)}</select></label>
+    <button onClick={()=>open({id:crypto.randomUUID(),name:'',goal:'',start:day(),end:day(13),archived:false})}>New sprint</button>
+    {selected&&<button onClick={()=>open(selected)}>Edit sprint</button>}</div>
+    {selected&&<div className="sprintdetail"><strong>{selected.name}</strong> · {selected.start} – {selected.end}{selected.goal&&<p>{selected.goal}</p>}<small>{members.filter(t=>t.status==='Completed').length} / {members.length} completed{!members.length?' · Assign a task from its editor.':''}</small></div>}
+    <dialog ref={dialog} aria-labelledby="sprint-heading">{draft&&<form onSubmit={e=>{e.preventDefault();if(!draft.name.trim())return;save({...draft,name:draft.name.trim()});select(draft.id);dialog.current?.close()}}>
+      <h2 id="sprint-heading">{sprints.some(s=>s.id===draft.id)?'Edit sprint':'New sprint'}</h2>
+      <label>Name<input required pattern=".*[^ ].*" maxLength={80} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label>
+      <label>Goal (optional)<input maxLength={240} value={draft.goal} onChange={e=>setDraft({...draft,goal:e.target.value})}/></label>
+      <div className="fields"><label>Start date<input type="date" required value={draft.start} onChange={e=>setDraft({...draft,start:e.target.value})}/></label>
+      <label>End date<input type="date" required min={draft.start} value={draft.end} onChange={e=>setDraft({...draft,end:e.target.value})}/></label></div>
+      {sprints.some(s=>s.id===draft.id)&&<label><span><input type="checkbox" checked={draft.archived} onChange={e=>setDraft({...draft,archived:e.target.checked})}/> Archived · keep assigned tasks</span></label>}
+      <footer><button type="button" onClick={()=>dialog.current?.close()}>Cancel</button><button className="primary">Save sprint</button></footer>
+    </form>}</dialog>
+  </section>
+}

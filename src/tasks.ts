@@ -3,7 +3,7 @@ export const priorities = ['High', 'Medium', 'Low'] as const
 export type Stage = typeof stages[number]
 export type Priority = typeof priorities[number]
 export interface Item { id: string; title: string; done: boolean }
-export interface Task { checklist?: Item[]; id: string; title: string; status: Stage; priority: Priority; due: string; label: string }
+export interface Task { sprintId?: string; position?: {x:number;y:number}; checklist?: Item[]; id: string; title: string; status: Stage; priority: Priority; due: string; label: string }
 export const storageKey = 'taskmanger.workspace.v1'
 export function day(offset = 0, now = new Date()) {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset)
