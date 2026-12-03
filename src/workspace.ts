@@ -2,7 +2,7 @@ import {decode, priorities, stages, type Task, type Template} from './tasks.ts'
 import type {BoardInfo} from './Boards'
 import type {Sprint} from './Sprints'
 
-export interface Filter {query:string;priority:string;focus:string;sort:string;view:string;scope:string}
+export interface Filter {starred?:boolean;query:string;priority:string;focus:string;sort:string;view:string;scope:string}
 export interface Saved extends Filter {id:string;name:string;tableId:string}
 export const defaults:Filter={query:'',priority:'All priorities',focus:'All dates',sort:'Manual',view:'Board',scope:''}
 export interface Backup {format:'khutwa-board';version:1;board:BoardInfo;tasks:Task[];sprints:Sprint[];templates:Template[];views:Saved[]}
@@ -18,7 +18,7 @@ export function validate(raw:string):Backup{
   ids(b.templates);ids(b.views);ids(b.tasks);decode(JSON.stringify(b.tasks))
   if(b.sprints.some(s=>!id(s.name)||!text(s.goal)||!date(s.start)||!date(s.end)||s.start>s.end||typeof s.archived!=='boolean'))throw Error('Invalid sprint')
   if(b.templates.some(t=>!id(t.title)||!priorities.includes(t.priority)||!text(t.label)||!Array.isArray(t.steps)||!t.steps.every(text)))throw Error('Invalid template')
-  if(b.views.some(v=>!id(v.name)||!tables.has(v.tableId)||!text(v.query)||!['All priorities',...priorities].includes(v.priority)||!['All dates','Today','Overdue'].includes(v.focus)||!['Board','List','Table','Canvas','Calendar'].includes(v.view)||!['Manual','Priority','Title','Due date'].includes(v.sort)||!['','unassigned'].includes(v.scope)&&!sprints.has(v.scope)))throw Error('Invalid saved view')
+  if(b.views.some(v=>v.starred!==undefined&&typeof v.starred!=='boolean'||!id(v.name)||!tables.has(v.tableId)||!text(v.query)||!['All priorities',...priorities].includes(v.priority)||!['All dates','Today','Overdue'].includes(v.focus)||!['Board','List','Table','Canvas','Calendar'].includes(v.view)||!['Manual','Priority','Title','Due date'].includes(v.sort)||!['','unassigned'].includes(v.scope)&&!sprints.has(v.scope)))throw Error('Invalid saved view')
   const byId=new Map(b.tasks.map(t=>[t.id,t])),checked=new Set<string>()
   for(const t of b.tasks){
     if(!tables.has(t.tableId??'main')||t.sprintId!==undefined&&!sprints.has(t.sprintId)||t.due&&!date(t.due)||!id(t.title))throw Error('Invalid task scope or date')
@@ -30,7 +30,7 @@ export function validate(raw:string):Backup{
       path.add(cursor.id)
       if(cursor.prerequisite===undefined)break
       cursor=byId.get(cursor.prerequisite)
-      if(!cursor||(cursor.tableId??'main')!==(t.tableId??'main'))throw Error('Invalid prerequisite')
+      if(!cursor||cursor.archived||t.archived||(cursor.tableId??'main')!==(t.tableId??'main'))throw Error('Invalid prerequisite')
     }
     for(const k of path)checked.add(k)
   }

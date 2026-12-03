@@ -79,3 +79,9 @@ Find task (Ctrl/Command+K outside editors) searches active boards by task title,
 Set Repeat on completion to Daily or Weekly. Completing an existing task creates one fresh backlog task in the same table, one or seven calendar days after its due date (or after today if undated). Overdue series advance one occurrence at a time. The new task keeps title, label, priority and checklist text; its checklist is unchecked, and sprint and prerequisite start empty. The completed occurrence stays in history. Undoing or reopening it keeps the new occurrence; completing the original again does not generate a duplicate.
 
 مساحة محلية لتنظيم المهام في لوحات وجداول. اختر العربية من الشريط العلوي. يُحفظ اختيار اللغة في المتصفح.
+
+### Daily planning
+
+Use the workspace sidebar to switch boards and tables. On small screens, open Workspace above the table. In a task's editor, star it or choose a My Day date. My Day gathers open tasks planned or due today across active boards. Task actions can duplicate the saved version into a draft or archive an unlinked task. Restore archived tasks at the end of their table. Press **?** for keyboard shortcuts.
+
+[Release checklist of the 15 workspace tools](docs/RELEASE_CHECKPOINT.md)

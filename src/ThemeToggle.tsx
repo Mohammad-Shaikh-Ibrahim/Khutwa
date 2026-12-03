@@ -1,3 +1,4 @@
+import {tr} from './locale'
 import { useEffect, useState } from 'react'
 
 const system = window.matchMedia('(prefers-color-scheme: dark)')
@@ -11,7 +12,7 @@ export default function ThemeToggle() {
     return () => system.removeEventListener('change', onChange)
   }, [])
   const dark = preference ? preference === 'dark' : systemDark
-  const action = dark ? 'Switch to light theme' : 'Switch to dark theme'
+  const action = dark ? tr('Switch to light theme') : tr('Switch to dark theme')
 
   function toggle() {
     const next = dark ? 'light' : 'dark'

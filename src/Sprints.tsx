@@ -18,12 +18,12 @@ export function Sprints({sprints,tasks,scope,select,save}:Props){
   function open(s:Sprint){setDraft({...s});dialog.current?.showModal()}
   return <section className="sprints" aria-label={tr("Sprint planning")}>
     <div className="sprintbar"><label>{tr("Sprint")}<select aria-label={tr("Sprint filter")} value={scope} onChange={e=>select(e.target.value)}>
-      <option value="">{tr("All tasks")}</option><option value="unassigned">{tr("No sprint")}</option>{sprints.map(s=><option key={s.id} value={s.id}>{s.name}{s.archived?' (archived)':''}</option>)}</select></label>
+      <option value="">{tr("All tasks")}</option><option value="unassigned">{tr("No sprint")}</option>{sprints.map(s=><option key={s.id} value={s.id}>{s.name}{s.archived?tr(' (archived)'):''}</option>)}</select></label>
     <button onClick={()=>open({id:crypto.randomUUID(),name:'',goal:'',start:day(),end:day(13),archived:false})}>{tr("New sprint")}</button>
     {selected&&<button onClick={()=>open(selected)}>{tr("Edit sprint")}</button>}</div>
-    {selected&&<div className="sprintdetail"><strong>{selected.name}</strong> · {selected.start} – {selected.end}{selected.goal&&<p>{selected.goal}</p>}<small>{members.filter(t=>t.status==='Completed').length} / {members.length}{" "+tr("completed")+""}{!members.length?' · Assign a task from its editor.':''}</small></div>}
+    {selected&&<div className="sprintdetail"><strong>{selected.name}</strong> · {selected.start} – {selected.end}{selected.goal&&<p>{selected.goal}</p>}<small>{members.filter(t=>t.status==='Completed').length} / {members.length}{" "+tr("completed")+""}{!members.length?tr(' · Assign a task from its editor.'):''}</small></div>}
     <dialog ref={dialog} aria-labelledby="sprint-heading">{draft&&<form onSubmit={e=>{e.preventDefault();if(!draft.name.trim())return;save({...draft,name:draft.name.trim()});select(draft.id);dialog.current?.close()}}>
-      <h2 id="sprint-heading">{sprints.some(s=>s.id===draft.id)?'Edit sprint':'New sprint'}</h2>
+      <h2 id="sprint-heading">{tr(sprints.some(s=>s.id===draft.id)?'Edit sprint':'New sprint')}</h2>
       <label>{tr("Name")}<input required pattern=".*[^ ].*" maxLength={80} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label>
       <label>{tr("Goal (optional)")}<input maxLength={240} value={draft.goal} onChange={e=>setDraft({...draft,goal:e.target.value})}/></label>
       <div className="fields"><label>{tr("Start date")}<input type="date" required value={draft.start} onChange={e=>setDraft({...draft,start:e.target.value})}/></label>

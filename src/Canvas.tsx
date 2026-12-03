@@ -17,7 +17,7 @@ export default function Canvas({tasks,visible,card,place}:Props){
     {!visible.length?<p className="empty">{tr("No tasks in this view.")}</p>:<div className="canvas-scroll" role="region" aria-label={tr("Task canvas")} tabIndex={0}><div className="plane" style={{width,height}}>
     {visible.map(t=>{const point=preview?.id===t.id?preview:points.get(t.id)!
       return <div className="canvas-node" key={t.id} style={{left:point.x,top:point.y,zIndex:preview?.id===t.id?2:undefined}}>
-      {card(t)}<button className="position" aria-label={'Position '+t.title}
+      {card(t)}<button className="position" aria-label={tr('Position')+' '+t.title}
         onPointerDown={e=>{if(e.button!==0)return;clickedAfterDrag.current=false;start.current={id:t.id,x:e.clientX,y:e.clientY,point};e.currentTarget.setPointerCapture(e.pointerId)}}
         onPointerMove={e=>{const s=start.current;if(s?.id!==t.id)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;if(Math.abs(dx)+Math.abs(dy)>5)clickedAfterDrag.current=true;if(clickedAfterDrag.current)setPreview({id:t.id,...bounded(s.point.x+dx,s.point.y+dy)})}}
         onPointerUp={e=>{const s=start.current;if(s?.id===t.id&&clickedAfterDrag.current)place(t.id,bounded(s.point.x+e.clientX-s.x,s.point.y+e.clientY-s.y));start.current=null;setPreview(null)}}

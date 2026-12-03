@@ -9,7 +9,7 @@ export default function Move({task,tasks,move}: Props) {
   const dragged=useRef(false)
   const [stage,setStage]=useState(task.status)
   const [before,setBefore]=useState('')
-  return <><button className="move" aria-label={'Move '+task.title}
+  return <><button className="move" aria-label={tr('Move')+' '+task.title}
     onPointerDown={e=>{if(e.button!==0)return;start.current={x:e.clientX,y:e.clientY};dragged.current=false;e.currentTarget.setPointerCapture(e.pointerId)}}
     onPointerMove={e=>{
       if(!start.current)return
@@ -27,7 +27,7 @@ export default function Move({task,tasks,move}: Props) {
       if(lane)move(lane.dataset.stage as Stage,card?.dataset.task??'')
     }}
     onClick={e=>{if(dragged.current&&e.detail){dragged.current=false;return}setStage(task.status);setBefore('');dialog.current?.showModal()}}>{tr("⠿ Move")}</button>
-    <dialog ref={dialog} aria-label={'Move '+task.title}><form onSubmit={e=>{e.preventDefault();dialog.current?.close();move(stage,before)}}>
+    <dialog ref={dialog} aria-label={tr('Move')+' '+task.title}><form onSubmit={e=>{e.preventDefault();dialog.current?.close();move(stage,before)}}>
       <h2>{tr("Move task")}</h2><p>{task.title}</p>
       <label>{tr("Destination")}<select aria-label={tr("Destination")} value={stage} onChange={e=>{setStage(e.target.value as Stage);setBefore('')}}>{stages.map(s=><option key={s} value={s}>{tr(s)}</option>)}</select></label>
       <label>{tr("Position")}<select aria-label={tr("Position")} value={before} onChange={e=>setBefore(e.target.value)}><option value="">{tr("End of column")}</option>{tasks.filter(t=>t.id!==task.id&&t.status===stage).map(t=><option key={t.id} value={t.id}>{""+tr("Before")+" "}{t.title}</option>)}</select></label>

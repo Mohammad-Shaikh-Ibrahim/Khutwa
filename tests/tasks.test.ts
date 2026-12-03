@@ -70,3 +70,21 @@ test('completion creates one independent next occurrence across year boundary an
  assert.equal(recurringTransitions(reopened,[{...reopened[0],status:'Completed'},next]).length,2)
  assert.equal(recurringTransitions([t],[{...t,due:'',repeat:'Daily',status:'Completed'}],new Date(2028,1,28))[1].due,'2028-02-29')
 })
+
+import {duplicateDraft} from '../src/tasks.ts'
+test('duplicate starts an independent unsaved task without planning, history or links',()=>{
+  const original={...seed()[0],starred:true,archived:true,planDate:'2026-12-03',prerequisite:'before',sprintId:'iteration',notes:'line one',estimateMinutes:20,checklist:[{id:'one',title:'Review',done:true}]}
+  const copy=duplicateDraft(original)
+  assert.equal(copy.id,'')
+  assert.equal(copy.status,'Backlog')
+  assert.equal(copy.notes,original.notes)
+  assert.equal(copy.estimateMinutes,20)
+  assert.equal(copy.checklist?.[0].done,false)
+  assert.notEqual(copy.checklist?.[0].id,'one')
+  for(const key of ['archived','starred','planDate','prerequisite','sprintId'])assert.ok(!(key in copy))
+})
+test('legacy and planner fields round trip with invalid flags and civil dates rejected',()=>{
+  const original=seed()[0], planned={...original,starred:true,archived:false,planDate:'2028-02-29'}
+  for(const task of [original,planned])assert.deepEqual(decode(JSON.stringify([task])),[task])
+  for(const bad of [{starred:'yes'},{archived:1},{planDate:'2027-02-29'}])assert.throws(()=>decode(JSON.stringify([{...original,...bad}])))
+})
