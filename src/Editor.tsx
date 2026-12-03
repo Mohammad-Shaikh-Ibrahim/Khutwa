@@ -1,3 +1,4 @@
+import DateInput from './DateInput'
 import {tr} from './locale'
 import {useEffect,useRef,useState} from 'react'
 import {day,canDepend,priorities, stages, type Task, type Priority, type Stage} from './tasks'
@@ -29,14 +30,14 @@ export default function Editor({duplicate,archive,tables,tableId,task,tasks,spri
     <label>{tr("Prerequisite")}<select name="prerequisite" aria-label={tr("Prerequisite")} defaultValue={task.prerequisite??''}><option value="">{tr("None")}</option>{tasks.filter(t=>canDepend(tasks,task.id,t.id)).map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></label>
     <label>{tr("Sprint")}<select name="sprint" aria-label={tr("Assign sprint")} defaultValue={task.sprintId??''}><option value="">{tr("No sprint")}</option>{sprints.filter(s=>!s.archived||s.id===task.sprintId).map(s=><option key={s.id} value={s.id}>{s.name}{s.archived?tr(' (archived)'):''}</option>)}</select></label>
     <label>{tr("Repeat on completion")}<select name="repeat" aria-label={tr("Repeat on completion")} defaultValue={task.repeat??''}><option value="">{tr("Does not repeat")}</option><option value="Daily">{tr("Daily")}</option><option value="Weekly">{tr("Weekly")}</option></select></label>
-    <label>{tr("Start date")}<input type="date" name="start" defaultValue={task.start}/></label><label><span><input type="checkbox" name="milestone" defaultChecked={task.milestone}/>{tr("Milestone")}</span></label><label>{tr("Due date")}<input type="date" name="due" defaultValue={task.due}/></label><label>{tr("Label")}<input name="label" maxLength={48} defaultValue={task.label}/></label>
+    <label>{tr("Start date")}<DateInput aria-label={tr("Start date")} name="start" defaultValue={task.start}/></label><label><span><input type="checkbox" name="milestone" defaultChecked={task.milestone}/>{tr("Milestone")}</span></label><label>{tr("Due date")}<DateInput aria-label={tr("Due date")} name="due" defaultValue={task.due}/></label><label>{tr("Label")}<input name="label" maxLength={48} defaultValue={task.label}/></label>
     <label><span><input type="checkbox" name="starred" defaultChecked={task.starred}/>{tr("Star task")}</span></label>
-    <label>{tr("My Day date")}<input type="date" name="planDate" defaultValue={task.planDate}/></label>
+    <label>{tr("My Day date")}<DateInput aria-label={tr("My Day date")} name="planDate" defaultValue={task.planDate}/></label>
     <label>{tr('Notes')}<textarea name="notes" rows={3} maxLength={8000} defaultValue={task.notes}/></label>
     <label>{tr('Estimated minutes')}<input name="estimate" type="number" min="1" max="100000" step="1" defaultValue={task.estimateMinutes}/></label>
     <details className="work-log"><summary>{tr('Work log')} · {(task.workLog??[]).reduce((n,e)=>n+e.minutes,0)} {tr('minutes')}</summary>
       <ul>{task.workLog?.map(e=><li key={e.id}>{e.date} · {e.minutes} {tr('minutes')}</li>)}</ul>
-      <label>{tr('Work date')}<input name="workDate" type="date" defaultValue={day()}/></label>
+      <label>{tr('Work date')}<DateInput aria-label={tr("Work date")} name="workDate" defaultValue={day()}/></label>
       <label>{tr('Add minutes on save')}<input name="workMinutes" type="number" min="1" max="1440" step="1"/></label></details>
     <fieldset><legend>{tr("Checklist")}</legend>{items.map(i=><div className="checkrow" key={i.id}><label><input type="checkbox" checked={i.done} onChange={e=>setItems(items.map(x=>x.id===i.id?{...x,done:e.target.checked}:x))}/>{i.title}</label><button type="button" aria-label={tr('Remove')+' '+i.title} onClick={()=>setItems(items.filter(x=>x.id!==i.id))}>×</button></div>)}
     <div className="checkrow"><input aria-label={tr("New checklist item")} value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();addItem()}}}/><button type="button" onClick={addItem}>{tr("Add")}</button></div></fieldset>

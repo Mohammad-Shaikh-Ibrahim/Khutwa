@@ -1,3 +1,4 @@
+import DateInput from './DateInput'
 import {sprintPace} from './pace'
 import {tr} from './locale'
 import {useRef,useState} from 'react'
@@ -27,8 +28,8 @@ export function Sprints({sprints,tasks,scope,select,save}:Props){
       <h2 id="sprint-heading">{tr(sprints.some(s=>s.id===draft.id)?'Edit sprint':'New sprint')}</h2>
       <label>{tr("Name")}<input required pattern=".*[^ ].*" maxLength={80} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label>
       <label>{tr("Goal (optional)")}<input maxLength={240} value={draft.goal} onChange={e=>setDraft({...draft,goal:e.target.value})}/></label>
-      <div className="fields"><label>{tr("Start date")}<input type="date" required value={draft.start} onChange={e=>setDraft({...draft,start:e.target.value})}/></label>
-      <label>{tr("End date")}<input type="date" required min={draft.start} value={draft.end} onChange={e=>setDraft({...draft,end:e.target.value})}/></label></div>
+      <div className="fields"><label>{tr("Start date")}<DateInput aria-label={tr("Start date")} required value={draft.start} onChange={e=>setDraft({...draft,start:e.target.value})}/></label>
+      <label>{tr("End date")}<DateInput aria-label={tr("End date")} required min={draft.start} value={draft.end} onChange={e=>setDraft({...draft,end:e.target.value})}/></label></div>
       {sprints.some(s=>s.id===draft.id)&&<label><span><input type="checkbox" checked={draft.archived} onChange={e=>setDraft({...draft,archived:e.target.checked})}/>{" "+tr("Archived · keep assigned tasks")+""}</span></label>}
       <footer><button type="button" onClick={()=>dialog.current?.close()}>{tr("Cancel")}</button><button className="primary">{tr("Save sprint")}</button></footer>
     </form>}</dialog>

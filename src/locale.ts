@@ -304,4 +304,5 @@ Object.assign(arabic,{
 })
 arabic["Move between stages here. For manual ordering, clear filters and choose Manual."]="يمكنك نقل المهام بين المراحل. لترتيب البطاقات يدويًا، أزل المرشحات واختر الترتيب اليدوي."
 Object.assign(arabic,{"Month":"شهر","Week":"أسبوع","Next month":"الشهر التالي","Previous month":"الشهر السابق","No tasks on this date":"لا توجد مهام في هذا التاريخ"})
+Object.assign(arabic,{"Earliest allowed date":"أبكر تاريخ مسموح هو","Latest allowed date":"آخر تاريخ مسموح هو","Enter a complete date":"أدخل التاريخ كاملًا","Choose a date":"اختر تاريخًا"})
 export function tr(text:string){return document.documentElement.lang==="ar" ? arabic[text] ?? text : text}
