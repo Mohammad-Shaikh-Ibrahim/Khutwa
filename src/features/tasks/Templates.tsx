@@ -1,6 +1,6 @@
-import {tr} from './locale'
+import {tr,translateValue} from '../../shared/i18n/index'
 import {useRef,useState} from 'react'
-import {snapshot,templateDraft,type Task,type Template} from './tasks'
+import {snapshot,templateDraft,type Task,type Template} from '../../tasks'
 function read(key:string):Template[]{
   const list=JSON.parse(localStorage.getItem(key)??'[]')
   if(!Array.isArray(list)||!list.every(t=>t&&typeof t.title==='string'&&Array.isArray(t.steps)))throw Error('Unreadable templates')
@@ -18,5 +18,5 @@ export default function Templates({tasks,create,storeKey:key}:{storeKey:string;t
     <button disabled={!source} onClick={()=>{const t=tasks.find(t=>t.id===source);if(t){update(list=>[...list,snapshot(t)]);setSource('')}}}>{tr("Save as template")}</button>
     {!templates.length&&<p className="empty">{tr("Choose a task above to save your first template.")}</p>}
     {templates.map(t=><div className="template-row" key={t.id}><strong>{t.title}</strong><div><button aria-label={tr('Use template')+' '+t.title} onClick={()=>{dialog.current?.close();create(templateDraft(t))}}>{tr("Use template")}</button><button aria-label={tr('Remove template')+' '+t.title} onClick={()=>update(list=>list.filter(i=>i.id!==t.id))}>{tr("Remove")}</button></div></div>)}
-    {error&&<p role="alert">{tr(error)}</p>}</dialog></>
+    {error&&<p role="alert">{translateValue(error)}</p>}</dialog></>
 }

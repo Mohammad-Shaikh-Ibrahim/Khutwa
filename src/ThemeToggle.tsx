@@ -1,4 +1,4 @@
-import {tr} from './locale'
+import {tr} from './shared/i18n/index'
 import { useEffect, useState } from 'react'
 
 const system = window.matchMedia('(prefers-color-scheme: dark)')

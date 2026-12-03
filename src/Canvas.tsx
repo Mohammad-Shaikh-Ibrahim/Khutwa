@@ -1,4 +1,4 @@
-import {tr} from './locale'
+import {tr} from './shared/i18n/index'
 import {useRef,useState,type ReactNode} from 'react'
 import type {Task} from './tasks'
 type Point={x:number;y:number}

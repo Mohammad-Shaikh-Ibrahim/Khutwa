@@ -1,8 +1,8 @@
-import {tr} from './locale'
+import {tr,translateValue} from './shared/i18n/index'
 import {useRef,useState} from 'react'
 import {load,storageKey} from './tasks'
 import {validate,type Backup} from './workspace'
-import type {BoardInfo} from './Boards'
+import type {BoardInfo} from './features/board/Boards'
 export const scoped=(key:string,id:string)=>id==='original'?key:key+'.'+id
 export default function BoardBackup({board,activate}:{board:BoardInfo;activate:(b:BoardInfo)=>void}){
   const dialog=useRef<HTMLDialogElement>(null),[preview,setPreview]=useState<Backup|null>(null),[error,setError]=useState('')
@@ -18,5 +18,5 @@ export default function BoardBackup({board,activate}:{board:BoardInfo;activate:(
     }catch{for(const k of written)localStorage.removeItem(k);setError('Restore failed. Your existing boards are intact.')}
   }
   return <><button onClick={()=>{setPreview(null);setError('');dialog.current?.showModal()}}>{tr("Board backup")}</button><dialog ref={dialog} aria-label={tr("Board backup")}><header><h2>{tr("Board backup")}</h2><button aria-label={tr("Close backup")} onClick={()=>dialog.current?.close()}>×</button></header><p>{tr("Download this board or restore a local file as a separate board.")}</p><button onClick={exportBoard}>{tr("Download JSON")}</button><label>{tr("Preview backup")}<input type="file" accept=".json,application/json" onClick={e=>{e.currentTarget.value='';setPreview(null)}} onChange={async e=>{const f=e.target.files?.[0];setPreview(null);if(!f)return;try{if(f.size>10_000_000)throw Error('File exceeds 10 MB');setPreview(validate(await f.text()));setError('')}catch(e){setError(e instanceof SyntaxError?'Invalid JSON':e instanceof Error?e.message:'Invalid backup')}}}/></label>
-    {preview&&<section><h3>{preview.board.name}</h3><p>{preview.board.tables.length}{" "+tr("tables ·")+" "}{preview.tasks.length}{" "+tr("tasks ·")+" "}{preview.sprints.length}{" "+tr("sprints ·")+" "}{preview.templates.length}{" "+tr("templates ·")+" "}{preview.views.length}{" "+tr("saved views")+""}</p><button className="primary" onClick={restore}>{tr("Confirm restore as new board")}</button></section>}{error&&<p role="alert">{tr(error)}</p>}</dialog></>
+    {preview&&<section><h3>{preview.board.name}</h3><p>{preview.board.tables.length}{" "+tr("tables ·")+" "}{preview.tasks.length}{" "+tr("tasks ·")+" "}{preview.sprints.length}{" "+tr("sprints ·")+" "}{preview.templates.length}{" "+tr("templates ·")+" "}{preview.views.length}{" "+tr("saved views")+""}</p><button className="primary" onClick={restore}>{tr("Confirm restore as new board")}</button></section>}{error&&<p role="alert">{translateValue(error)}</p>}</dialog></>
 }

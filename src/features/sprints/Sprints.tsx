@@ -1,8 +1,9 @@
-import DateInput from './DateInput'
+import ProgressCard from '../insights/ProgressCard'
+import DateInput from '../../DateInput'
 import {sprintPace} from './pace'
-import {tr} from './locale'
+import {tr,translateValue} from '../../shared/i18n/index'
 import {useRef,useState} from 'react'
-import {day,type Task} from './tasks'
+import {day,type Task} from '../../tasks'
 
 export interface Sprint {id:string;name:string;goal:string;start:string;end:string;archived:boolean}
 export const sprintKey='khutwa.sprints.v1'
@@ -24,9 +25,10 @@ export function Sprints({sprints,tasks,scope,select,save,reorder}:Props){
     <button onClick={()=>open({id:crypto.randomUUID(),name:'',goal:'',start:day(),end:day(13),archived:false})}>{tr("New sprint")}</button>
     {selected&&<button onClick={()=>open(selected)}>{tr("Edit sprint")}</button>}</div>
     {sprints.length>0&&<details className="sprint-order"><summary>{tr("Sprint order")}</summary><ol>{sprints.map((s,i)=><li key={s.id}><button aria-pressed={scope===s.id} onClick={()=>select(s.id)}>{s.name}{s.archived?tr(" (archived)"):""}</button><button aria-label={tr("Move up")+" "+s.name} disabled={i===0} onClick={()=>reorder(s.id,-1)}>↑</button><button aria-label={tr("Move down")+" "+s.name} disabled={i===sprints.length-1} onClick={()=>reorder(s.id,1)}>↓</button></li>)}</ol></details>}
-    {selected&&<div className="sprintdetail"><p>{tr("Sprint pace")} · {tr(sprintPace(selected.start,selected.end,members))}<br/><small>{tr("Pace compares the completed share with the share of calendar days elapsed.")}</small></p><strong>{selected.name}</strong> · {selected.start} – {selected.end}{selected.goal&&<p>{selected.goal}</p>}<small>{members.filter(t=>t.status==='Completed').length} / {members.length}{" "+tr("completed")+""}{!members.length?tr(' · Assign a task from its editor.'):''}</small></div>}
+    {selected&&<ProgressCard tasks={tasks} sprint={selected}/>}
+    {selected&&<div className="sprintdetail"><p>{tr("Sprint pace")} · {translateValue(sprintPace(selected.start,selected.end,members))}<br/><small>{tr("Pace compares the completed share with the share of calendar days elapsed.")}</small></p><strong>{selected.name}</strong> · {selected.start} – {selected.end}{selected.goal&&<p>{selected.goal}</p>}<small>{members.filter(t=>t.status==='Completed').length} / {members.length}{" "+tr("completed")+""}{!members.length?tr(' · Assign a task from its editor.'):''}</small></div>}
     <dialog ref={dialog} aria-labelledby="sprint-heading">{draft&&<form onSubmit={e=>{e.preventDefault();if(!draft.name.trim())return;save({...draft,name:draft.name.trim()});select(draft.id);dialog.current?.close()}}>
-      <h2 id="sprint-heading">{tr(sprints.some(s=>s.id===draft.id)?'Edit sprint':'New sprint')}</h2>
+      <h2 id="sprint-heading">{translateValue(sprints.some(s=>s.id===draft.id)?'Edit sprint':'New sprint')}</h2>
       <label>{tr("Name")}<input required pattern=".*[^ ].*" maxLength={80} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label>
       <label>{tr("Goal (optional)")}<input maxLength={240} value={draft.goal} onChange={e=>setDraft({...draft,goal:e.target.value})}/></label>
       <div className="fields"><label>{tr("Start date")}<DateInput aria-label={tr("Start date")} required value={draft.start} onChange={e=>setDraft({...draft,start:e.target.value})}/></label>

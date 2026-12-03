@@ -89,8 +89,8 @@ test('legacy and planner fields round trip with invalid flags and civil dates re
   for(const bad of [{starred:'yes'},{archived:1},{planDate:'2027-02-29'}])assert.throws(()=>decode(JSON.stringify([{...original,...bad}])))
 })
 
-import {recordChanges,emptyOperations,readOperations} from '../src/operations.ts'
-import {sprintPace} from '../src/pace.ts'
+import {recordChanges,emptyOperations,readOperations} from '../src/features/activity/operations.ts'
+import {sprintPace} from '../src/features/sprints/pace.ts'
 import {importRows} from '../src/csv.ts'
 test('history captures deletions and preserves old board settings without synthetic activity',()=>{
  const [a,b]=seed()

@@ -1,4 +1,4 @@
-import {tr} from './locale'
+import {tr,translateValue} from './shared/i18n/index'
 import {useRef,useState} from 'react'
 import {defaults,type Filter,type Saved} from './workspace'
 export default function SavedViews({storage,table,filter,apply}:{storage:string;table:string;filter:Filter;apply:(f:Filter)=>void}){
@@ -12,5 +12,5 @@ export default function SavedViews({storage,table,filter,apply}:{storage:string;
     <label>{tr("View name")}<input maxLength={80} value={name} onChange={e=>setName(e.target.value)}/></label><div className="actions">
     <button disabled={!name.trim()} onClick={()=>{if(selected)write(a=>a.map(v=>v.id===selected?{...v,name:name.trim()}:v));else{const id=crypto.randomUUID();write(a=>[...a,{...filter,tableId:table,id,name:name.trim()}]);choose(id)}}}>{selected?tr('Rename view'):tr('Save view')}</button>
     {selected&&<><button className="primary" onClick={()=>{const v=rows.find(v=>v.id===selected);if(v)apply(v);dialog.current?.close()}}>{tr("Apply view")}</button><button onClick={()=>{write(a=>a.filter(v=>v.id!==selected));choose('');setName('')}}>{tr("Delete view")}</button></>}
-    <button onClick={()=>{apply(defaults);dialog.current?.close()}}>{tr("Reset filters")}</button></div>{error&&<p role="alert">{tr(error)}</p>}</dialog></>
+    <button onClick={()=>{apply(defaults);dialog.current?.close()}}>{tr("Reset filters")}</button></div>{error&&<p role="alert">{translateValue(error)}</p>}</dialog></>
 }

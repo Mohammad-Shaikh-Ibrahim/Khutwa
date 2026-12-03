@@ -1,4 +1,4 @@
-import {day,type Task} from './tasks.ts'
+import {day,type Task} from '../../tasks.ts'
 export function sprintPace(start:string,end:string,tasks:Task[],today=day()){
   if(!tasks.length)return 'No assigned tasks'
   const done=tasks.filter(t=>t.status==='Completed').length

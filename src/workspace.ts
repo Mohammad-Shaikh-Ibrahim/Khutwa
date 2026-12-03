@@ -1,11 +1,11 @@
 import {decode, priorities, stages, type Task, type Template} from './tasks.ts'
-import type {BoardInfo} from './Boards'
-import type {Sprint} from './Sprints'
+import type {BoardInfo} from './features/board/Boards'
+import type {Sprint} from './features/sprints/Sprints'
 
 export interface Filter {starred?:boolean;query:string;priority:string;focus:string;sort:string;view:string;scope:string}
 export interface Saved extends Filter {id:string;name:string;tableId:string}
 export const defaults:Filter={query:'',priority:'All priorities',focus:'All dates',sort:'Manual',view:'Board',scope:''}
-import {readOperations,type Operations} from './operations.ts'
+import {readOperations,type Operations} from './features/activity/operations.ts'
 export interface Backup {operations?:Operations;format:'khutwa-board';version:1;board:BoardInfo;tasks:Task[];sprints:Sprint[];templates:Template[];views:Saved[]}
 const id=(x:unknown)=>typeof x==='string'&&x.length>0
 const text=(x:unknown)=>typeof x==='string'

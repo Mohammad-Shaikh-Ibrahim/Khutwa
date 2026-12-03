@@ -1,4 +1,4 @@
-import type {Stage,Task} from './tasks'
+import type {Stage,Task} from '../../tasks'
 export const events=['Created','Edited','Moved','Archived','Restored','Deleted'] as const
 type EventName=typeof events[number]
 export interface Activity {at:string;title:string;kind:EventName}

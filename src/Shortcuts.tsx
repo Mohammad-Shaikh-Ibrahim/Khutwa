@@ -1,5 +1,5 @@
 import {useEffect,useRef} from 'react'
-import {tr} from './locale'
+import {tr,translateValue} from './shared/i18n/index'
 
 export default function Shortcuts({create,enabled}:{create:()=>void;enabled:boolean}){
   const dialog=useRef<HTMLDialogElement>(null)
@@ -16,6 +16,6 @@ export default function Shortcuts({create,enabled}:{create:()=>void;enabled:bool
     return ()=>window.removeEventListener('keydown',key)
   },[create,enabled])
   return <><button className="shortcut-trigger" title={tr("Keyboard shortcuts")} onClick={()=>dialog.current?.showModal()} aria-label={tr('Keyboard shortcuts')}>?</button><dialog ref={dialog} aria-label={tr('Keyboard shortcuts')}><h2>{tr('Keyboard shortcuts')}</h2>
-  <dl>{[['N','New task'],['/','Search this table'],['Ctrl/⌘ K','Find task'],['?','Keyboard shortcuts']].map(([key,label])=><div key={key}><dt><kbd>{key}</kbd></dt><dd>{tr(label)}</dd></div>)}</dl>
+  <dl>{[['N','New task'],['/','Search this table'],['Ctrl/⌘ K','Find task'],['?','Keyboard shortcuts']].map(([key,label])=><div key={key}><dt><kbd>{key}</kbd></dt><dd>{translateValue(label)}</dd></div>)}</dl>
   <button onClick={()=>dialog.current?.close()}>{tr('Close')}</button></dialog></>
 }

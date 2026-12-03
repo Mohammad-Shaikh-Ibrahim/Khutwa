@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type InputHTMLAttributes} from 'react'
-import {tr} from './locale'
+import {tr,translateValue} from './shared/i18n/index'
 
 type Props=Omit<InputHTMLAttributes<HTMLInputElement>,'type'|'value'|'defaultValue'> & {value?:string;defaultValue?:string}
 
@@ -20,7 +20,7 @@ export default function DateInput({value,defaultValue='',onChange,min,max,...pro
       if(validity.customError)return
       if(validity.rangeUnderflow)input.setCustomValidity(tr('Earliest allowed date')+' '+min)
       else if(validity.rangeOverflow)input.setCustomValidity(tr('Latest allowed date')+' '+max)
-      else input.setCustomValidity(tr(validity.badInput?'Enter a complete date':'Choose a date'))
+      else input.setCustomValidity(translateValue(validity.badInput?'Enter a complete date':'Choose a date'))
     }}/>
     {formatted&&<small aria-hidden="true">{formatted}</small>}
   </span>

@@ -1,6 +1,6 @@
-import {tr} from './locale'
-import GlobalSearch,{type Jump} from './GlobalSearch'
-import BoardBackup from './BoardBackup'
+import {tr,translateValue} from '../../shared/i18n/index'
+import GlobalSearch,{type Jump} from '../../GlobalSearch'
+import BoardBackup from '../../BoardBackup'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 export interface TableInfo {id:string;name:string}
 export interface BoardInfo {id:string;name:string;archived:boolean;tables:TableInfo[]}
@@ -40,6 +40,6 @@ export function Boards({children}:{children:(b:BoardInfo,t:TableInfo,controls:Re
     <section id="workspace-navigation" data-expanded={expanded} className="board-controls" aria-label={tr("Boards and tables")}><h2>{tr("Workspace")}</h2><div className="board-index"><strong>{tr("Boards")}</strong>{data.boards.map(b=><button key={b.id} aria-current={board.id===b.id?'page':undefined} onClick={()=>{const remembered=data.lastTables?.[b.id];persist({...data,lastTables:{...data.lastTables,[board.id]:table.id},board:b.id,table:b.id===board.id?table.id:b.tables.find(t=>t.id===remembered)?.id??b.tables[0].id});setExpanded(false)}}>{b.name}{b.archived?tr(" (archived)"):""}</button>)}<button onClick={()=>open('New board')}>{tr("New board")}</button></div>
     <div><label>{tr("Table")}<select aria-label={tr("Select table")} value={table.id} onChange={e=>persist({...data,table:e.target.value})}>{board.tables.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>{!board.archived&&<button onClick={()=>open('New table')}>{tr("New table")}</button>}</div>
     <GlobalSearch boards={data.boards} jump={j=>{const latest=read();if(!latest.boards.some(b=>b.id===j.board&&!b.archived&&b.tables.some(t=>t.id===j.table)))return;persist({...latest,board:j.board,table:j.table});setJump(j)}}/><BoardBackup board={board} activate={b=>{const latest=read();const value={boards:[...latest.boards,b],board:b.id,table:b.tables[0].id};localStorage.setItem(key,JSON.stringify(value));setData(value)}}/><details><summary>{tr("Manage")}</summary><div><button onClick={()=>open('Rename board')}>{tr("Rename board")}</button><button onClick={()=>open('Rename table')}>{tr("Rename table")}</button><button onClick={()=>modify({...board,archived:!board.archived})}>{board.archived?tr('Restore board'):tr('Archive board')}</button></div></details>
-    {error&&<p role="alert">{tr(error)}</p>}</section></div>
-  return <>{children(board,table,controls,jump)}<dialog ref={dialog} aria-label={tr("Board settings")}><form onSubmit={e=>{e.preventDefault();submit()}}><h2>{tr(action)}</h2><label>{tr("Name")}<input required maxLength={80} value={name} onChange={e=>setName(e.target.value)}/></label><footer><button type="button" onClick={()=>dialog.current?.close()}>{tr("Cancel")}</button><button disabled={!name.trim()}>{tr("Save name")}</button></footer></form></dialog></>
+    {error&&<p role="alert">{translateValue(error)}</p>}</section></div>
+  return <>{children(board,table,controls,jump)}<dialog ref={dialog} aria-label={tr("Board settings")}><form onSubmit={e=>{e.preventDefault();submit()}}><h2>{translateValue(action)}</h2><label>{tr("Name")}<input required maxLength={80} value={name} onChange={e=>setName(e.target.value)}/></label><footer><button type="button" onClick={()=>dialog.current?.close()}>{tr("Cancel")}</button><button disabled={!name.trim()}>{tr("Save name")}</button></footer></form></dialog></>
 }

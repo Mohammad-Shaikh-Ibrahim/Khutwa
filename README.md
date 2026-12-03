@@ -85,3 +85,15 @@ Set Repeat on completion to Daily or Weekly. Completing an existing task creates
 Use the workspace sidebar to switch boards and tables. On small screens, open Workspace above the table. In a task's editor, star it or choose a My Day date. My Day gathers open tasks planned or due today across active boards. Task actions can duplicate the saved version into a draft or archive an unlinked task. Restore archived tasks at the end of their table. Press **?** for keyboard shortcuts.
 
 [Release checklist of the 15 workspace tools](docs/RELEASE_CHECKPOINT.md)
+
+## Code organization
+
+Board navigation, task movement and table rendering live in `src/features/board`. Ticket editing, comments and templates live in `features/tasks`. The activity feed and its bounded history model share `features/activity`. Sprint planning uses `features/sprints`; board and sprint reporting share the scope calculation and rendering in `features/insights`. The workspace entry point owns persistence and passes scoped data and actions into the features.
+
+The English catalog defines message keys; TypeScript checks Arabic coverage. Dynamic status and error values use the same catalogs. Shared buttons default to a non-submitting native button. Cards leave interactions to their native controls.
+
+Comments are plain text, appended immediately to an existing ticket with the browser-local profile name and timestamp. They are included in that board’s JSON backup. There are no accounts, remote delivery or notifications. A sprint printout contains only its name, dates and current active task totals. It does not print ticket text or comments. Archived tasks are excluded and Backlog represents work that has not started.
+
+The interaction references were [Trello card comments](https://support.atlassian.com/trello/docs/commenting-on-cards/) and [Jira sprint reports](https://support.atlassian.com/jira-software-cloud/docs/view-and-understand-the-sprint-report/). Run `npm run lint`, `npm test` and `npm run build` for source validation.
+
+With Chrome installed and the preview running, run `node tests/browser/comments-and-reports.cjs`, `node tests/browser/sprints.cjs` and `node tests/browser/kanban.cjs`. Each accepts a base URL as its first argument and uses isolated browser data. The print check exercises print-media styling and the print invocation.
