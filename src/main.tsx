@@ -1,28 +1,34 @@
 import {useEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
+import Move from './Move'
 import Editor from './Editor'
-import {day,decode,load,metrics,priorities,stages,storageKey,type Task} from './tasks'
+import {day,decode,load,metrics,moveTask,priorities,stages,storageKey,type Task} from './tasks'
 import './style.css'
 
 function App(){
   const [initial]=useState(load),[tasks,setTasks]=useState(initial.tasks),[error,setError]=useState(initial.error)
-  const [query,setQuery]=useState(''),[priority,setPriority]=useState('All priorities'),[sort,setSort]=useState('Due date'),[view,setView]=useState('Board')
+  const [query,setQuery]=useState(''),[priority,setPriority]=useState('All priorities'),[sort,setSort]=useState('Manual'),[view,setView]=useState('Board')
   const [editor,setEditor]=useState<Task|null>(null),[deleted,setDeleted]=useState<Task|null>(null)
   useEffect(()=>{const sync=(e:StorageEvent)=>{if(e.key===storageKey&&e.newValue!==null){try{setTasks(decode(e.newValue))}catch{setError('Could not read the updated workspace.')}}};window.addEventListener('storage',sync);return ()=>window.removeEventListener('storage',sync)},[])
   function change(next:Task[]){setTasks(next);if(initial.error)return;try{localStorage.setItem(storageKey,JSON.stringify(next));setError('')}catch{setError('Changes are available in this tab only. Browser storage is unavailable.')}}
+  const [focus,setFocus]=useState('All dates')
+  const [theme,setTheme]=useState(()=>{try{return localStorage.getItem('khutwa.theme')??'System'}catch{return 'System'}})
+  useEffect(()=>{document.documentElement.dataset.theme=theme.toLowerCase();try{localStorage.setItem('khutwa.theme',theme)}catch{/* System preference remains available. */}},[theme])
+  const movable=view==='Board' && sort==='Manual' && !query.trim() && priority==='All priorities' && focus==='All dates'
   const stats=metrics(tasks)
-  const filtered=tasks.filter(t=>(priority==='All priorities'||t.priority===priority)&&(t.title+' '+t.label).toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>sort==='Priority'?priorities.indexOf(a.priority)-priorities.indexOf(b.priority):sort==='Title'?a.title.localeCompare(b.title):(a.due||'9999').localeCompare(b.due||'9999'))
+  const filtered=tasks.filter(t=>(focus==='All dates'||(t.status!=='Completed'&&t.due&&(focus==='Today'?t.due===day():t.due<day())))&&(priority==='All priorities'||t.priority===priority)&&(t.title+' '+t.label).toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>sort==='Manual'?0:sort==='Priority'?priorities.indexOf(a.priority)-priorities.indexOf(b.priority):sort==='Title'?a.title.localeCompare(b.title):(a.due||'9999').localeCompare(b.due||'9999'))
   function newTask(){setEditor({id:'',title:'',label:'',status:'Backlog',priority:'Medium',due:''})}
-  function card(t:Task){return <button className="task" key={t.id} onClick={()=>setEditor(t)} aria-label={'Edit '+t.title}>
+  function card(t:Task){return <div className="cardwrap" data-task={t.id} key={t.id}><button className="task" onClick={()=>setEditor(t)} aria-label={'Edit '+t.title}>
     <span className="tasktop"><span className="tag">{t.label||'Unlabeled'}</span><span className="edit" aria-hidden="true">↗</span></span>
     <strong>{t.title}</strong><span className="meta"><span className={'priority '+t.priority.toLowerCase()}>{t.priority}</span><span className={t.due&&t.due<day()&&t.status!=='Completed'?'late':''}>{t.due?new Date(t.due+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'No due date'}</span></span>
-    {view==='List'&&<small>{t.status}</small>}</button>}
-  return <><nav><div className="brand"><span className="mark" aria-hidden="true">✓</span>Task Manager</div><small>Local workspace</small></nav><main>
+    {t.checklist?.length ? <small>Checklist · {t.checklist.filter(i=>i.done).length}/{t.checklist.length}</small> : null}
+    {view==='List'&&<small>{t.status}</small>}</button>{movable&&<Move task={t} tasks={tasks} move={(stage,before)=>change(moveTask(tasks,t.id,stage,before))}/>}</div>}
+  return <><nav><div className="brand"><span className="mark" aria-hidden="true">✓</span>Khutwa Board</div><label className="theme">Theme <select aria-label="Theme" value={theme} onChange={e=>setTheme(e.target.value)}>{['System','Light','Dark'].map(v=><option key={v}>{v}</option>)}</select></label></nav><main>
     <header className="hero"><div><p className="date">{new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</p><h1>Workspace overview</h1></div><button className="primary" onClick={newTask}>＋ New task</button></header>
     <section className="stats" aria-label="Workspace metrics">{[['Completed',stats.completed],['Overdue',stats.overdue],['Due within 7 days',stats.soon],['Completion rate',stats.rate+'%']].map(([label,value])=><article key={label}><small>{label}</small><b>{value}</b>{label==='Completion rate'&&<progress aria-label="Completion rate" value={stats.rate} max="100"/>}</article>)}</section>
     <section aria-labelledby="tasks"><header className="boardhead"><h2 id="tasks">Task workspace</h2><div className="switch">{['Board','List'].map(v=><button aria-pressed={v===view} key={v} onClick={()=>setView(v)}>{v}</button>)}</div></header>
-    <div className="tools"><input aria-label="Search tasks" type="search" placeholder="Search tasks or labels" value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter priority" value={priority} onChange={e=>setPriority(e.target.value)}>{['All priorities',...priorities].map(v=><option key={v}>{v}</option>)}</select><select aria-label="Sort tasks" value={sort} onChange={e=>setSort(e.target.value)}>{['Due date','Priority','Title'].map(v=><option key={v} value={v}>Sort: {v}</option>)}</select></div>
-    {view==='Board'?<div className="board">{stages.map((s,i)=>{const group=filtered.filter(t=>t.status===s);return <section key={s} className={'lane lane'+i}><h3>{s}<span>{group.length}</span></h3>{group.map(card)}{!group.length&&<p className="empty">No matching tasks</p>}</section>})}</div>:<div className="list">{filtered.map(card)}{!filtered.length&&<p>No matching tasks</p>}</div>}</section>
+    <div className="tools"><input aria-label="Search tasks" type="search" placeholder="Search tasks or labels" value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter priority" value={priority} onChange={e=>setPriority(e.target.value)}>{['All priorities',...priorities].map(v=><option key={v}>{v}</option>)}</select><select aria-label="Focus dates" value={focus} onChange={e=>setFocus(e.target.value)}>{['All dates','Today','Overdue'].map(v=><option key={v}>{v}</option>)}</select><select aria-label="Sort tasks"  value={sort} onChange={e=>setSort(e.target.value)}>{['Manual','Due date','Priority','Title'].map(v=><option key={v} value={v}>Sort: {v}</option>)}</select></div>
+    {view==='Board'&&!movable&&<p className="boundary">Clear filters and select manual order to move cards.</p>}{view==='Board'?<div className="board">{stages.map((s,i)=>{const group=filtered.filter(t=>t.status===s);return <section key={s} data-stage={s} className={'lane lane'+i}><h3>{s}<span>{group.length}</span></h3>{group.map(card)}{!group.length&&<p className="empty">No matching tasks</p>}</section>})}</div>:<div className="list">{filtered.map(card)}{!filtered.length&&<p>No matching tasks</p>}</div>}</section>
     <p className="boundary">Stored in this browser. Your workspace starts with sample tasks.</p>
     {error&&<p role="alert">{error}</p>}
     {deleted&&<aside role="status">Task deleted. <button onClick={()=>{if(!tasks.some(t=>t.id===deleted.id))change([...tasks,deleted]);setDeleted(null)}}>Undo</button></aside>}

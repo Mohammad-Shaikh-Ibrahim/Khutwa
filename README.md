@@ -1,8 +1,8 @@
-# Task Manager
+# Khutwa Board
 
-[Open the workspace](https://mohammad-shaikh-ibrahim.github.io/TaskManger/)
+[Open the workspace](https://mohammad-shaikh-ibrahim.github.io/KhutwaBoard/)
 
-Plan work in three stages: Backlog, In progress and Completed. Open any task to edit its title, status, priority, due date or label. Deleting a task offers Undo. Search titles and labels, filter by priority, sort by deadline, priority or title, and switch between the board and list.
+Khutwa (خطوة) means “step.” This local-first task manager organizes work in three stages: Backlog, In progress and Completed. Open any task to edit its title, status, priority, due date or label. Deleting a task offers Undo. Search titles and labels, filter by priority, sort by deadline, priority or title, and switch between the board and list.
 
 The overview counts completed tasks, overdue open tasks and open tasks due from today through seven days ahead. Completion rate is the percentage of all tasks marked completed. Search and filters affect the task view while the overview always describes the whole workspace.
 
@@ -24,4 +24,10 @@ The domain model, sample data, date rules and migration are in [src/tasks.ts](sr
 
 ## GitHub Pages
 
-The Vite base matches the original repository spelling, /TaskManger/. Build with npm run build and publish the contents of dist to the root of the gh-pages branch. Keep source on main.
+The Vite base matches the repository name, /KhutwaBoard/. Build with npm run build and publish the contents of dist to the root of the gh-pages branch. Keep source on main.
+
+## Board controls
+
+In manual order, drag the Move handle onto a card to insert before it, or onto a column background to append. Click Move (or press Enter) to choose the destination and position with a keyboard or on touch screens. Clear filters before reordering. Today and Overdue show unfinished dated tasks.
+
+Open a card to add or check off checklist items. Progress appears on the board. The theme follows your system until you select Light or Dark. Theme choice and tasks persist across reloads. The previous workspace storage key is retained so tasks on the same GitHub Pages origin survive the repository rename.

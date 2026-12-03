@@ -2,7 +2,8 @@ export const stages = ['Backlog', 'In progress', 'Completed'] as const
 export const priorities = ['High', 'Medium', 'Low'] as const
 export type Stage = typeof stages[number]
 export type Priority = typeof priorities[number]
-export interface Task { id: string; title: string; status: Stage; priority: Priority; due: string; label: string }
+export interface Item { id: string; title: string; done: boolean }
+export interface Task { checklist?: Item[]; id: string; title: string; status: Stage; priority: Priority; due: string; label: string }
 export const storageKey = 'taskmanger.workspace.v1'
 export function day(offset = 0, now = new Date()) {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset)
@@ -31,6 +32,7 @@ export function decode(raw: string, legacy = false): Task[] {
   return rows.map(row => {
     const t = legacy ? {id:row.id,title:row.text,status:row.completed?'Completed':'Backlog',priority:priorities.find(p=>p.toLowerCase()===row.priority)??'Medium',due:row.dueDate??'',label:row.category??''} : row
     if (!t || !['id','title','due','label'].every(k=>typeof t[k]==='string') || !stages.includes(t.status) || !priorities.includes(t.priority)) throw Error('Invalid task')
+    if (t.checklist !== undefined && (!Array.isArray(t.checklist) || !t.checklist.every((i: Item)=>i && typeof i.id==='string' && typeof i.title==='string' && typeof i.done==='boolean'))) throw Error('Invalid checklist')
     return t
   })
 }
@@ -41,4 +43,13 @@ export function load() {
     const legacy=localStorage.getItem('tasks')
     return {tasks:legacy===null?seed():decode(legacy,true),error:''}
   } catch { return {tasks:[] as Task[],error:'Saved workspace could not be read. Changes are available in this tab only.'} }
+}
+
+export function moveTask(tasks: Task[], id: string, status: Stage, before = '') {
+  const task = tasks.find(t=>t.id===id)
+  if (!task || id===before) return tasks
+  const result = tasks.filter(t=>t.id!==id)
+  const index = result.findIndex(t=>t.id===before && t.status===status)
+  result.splice(index<0 ? result.length : index, 0, {...task,status})
+  return result
 }

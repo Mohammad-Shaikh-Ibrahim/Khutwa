@@ -1,1 +1,1 @@
-export default { base: '/TaskManger/' }
+export default { base: '/KhutwaBoard/' }

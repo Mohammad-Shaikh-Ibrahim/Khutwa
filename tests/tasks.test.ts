@@ -14,3 +14,13 @@ test('legacy completed tasks retain text, date, category and priority',()=>{
  assert.deepEqual(decode('[]'),[])
  assert.throws(()=>decode('[{}]'))
 })
+import {moveTask} from '../src/tasks.ts'
+test('saved tasks without a checklist survive; board order and checklists round trip',()=>{
+ const [a,b,c]=decode(JSON.stringify(seed()))
+ a.checklist=[{id:'part',title:'Check links',done:true}]
+ const moved=moveTask([a,b,c],c.id,'Backlog',a.id)
+ assert.deepEqual(moved.map(t=>t.id),[c.id,a.id,b.id])
+ const result=decode(JSON.stringify(moveTask(moved,a.id,'Completed')))
+ assert.equal(result.at(-1)?.status,'Completed')
+ assert.deepEqual(result.at(-1)?.checklist,a.checklist)
+})
