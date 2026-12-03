@@ -1,3 +1,21 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#43364f"><title>Khutwa Board · Workspace</title>  <script type="module" crossorigin src="/KhutwaBoard/assets/index-HvbZLOVZ.js"></script>
-  <link rel="stylesheet" crossorigin href="/KhutwaBoard/assets/index-ChqB48FG.css">
-</head><body style="margin:0"><div id="root"></div></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#382d42">
+  <title>Khutwa Board · Workspace</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/KhutwaBoard/khutwa-mark.png">
+  <link rel="icon" type="image/svg+xml" href="/KhutwaBoard/khutwa-mark.svg">
+  <script>
+    try {
+      const saved = localStorage.getItem('khutwa.theme');
+      if (saved === 'Light' || saved === 'Dark') document.documentElement.dataset.theme = saved.toLowerCase();
+    } catch {}
+  </script>
+  <style>:root{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;background:#faf8f5}:root[data-theme=dark]{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;background:#211f26}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;background:#211f26}}</style>
+  <script type="module" crossorigin src="/KhutwaBoard/assets/index-CSG-TahF.js"></script>
+  <link rel="stylesheet" crossorigin href="/KhutwaBoard/assets/index-B5GQTa8S.css">
+</head>
+<body style="margin:0"><div id="root"></div></body>
+</html>
