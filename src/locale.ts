@@ -303,4 +303,5 @@ Object.assign(arabic,{
   "Pace compares the completed share with the share of calendar days elapsed.": "تقارن الوتيرة نسبة المهام المكتملة بنسبة الأيام المنقضية من الدورة."
 })
 arabic["Move between stages here. For manual ordering, clear filters and choose Manual."]="يمكنك نقل المهام بين المراحل. لترتيب البطاقات يدويًا، أزل المرشحات واختر الترتيب اليدوي."
+Object.assign(arabic,{"Month":"شهر","Week":"أسبوع","Next month":"الشهر التالي","Previous month":"الشهر السابق","No tasks on this date":"لا توجد مهام في هذا التاريخ"})
 export function tr(text:string){return document.documentElement.lang==="ar" ? arabic[text] ?? text : text}
