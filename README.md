@@ -57,3 +57,11 @@ Each table owns its task rows. Board (Kanban), Table, List, Canvas and Calendar 
 To move a task within its board, open its editor, choose another table and save. Its ID, checklist and sprint assignment travel with it. Remove prerequisite links in both directions before moving. There is no cross-board transfer.
 
 The first board uses the original task, sprint and template keys in place. Earlier rows without table IDs belong to its default Tasks table. Additional boards use separate keys and start empty. Board names, table names and the current selection live under khutwa.boards.v1.
+
+## Batch edits, saved views and board backups
+
+In Table or List, select individual tasks or all visible rows and apply a status or priority. The toolbar shows the selected count and table name. Changing a filter or view clears selection. Undo reverses the last batch in that table while preserving fields subsequently changed to another value.
+
+Saved views remember the current table's search, priority, deadline, sprint, sort and presentation. Save a named configuration, then apply, rename or delete it from Saved views. Reset filters returns to the default board view.
+
+Board backup downloads a versioned JSON file for the selected board, including every table, task, checklist, dependency, position, sprint, template and saved view. Keep downloads in a safe place: they contain readable task data. To recover a board, select a local JSON file (up to 10 MB), review the counts, and confirm. Recovery creates an independent board copy with the original internal IDs; existing boards are untouched. Files stay in the browser. Theme and current workspace selection are device preferences outside the backup.

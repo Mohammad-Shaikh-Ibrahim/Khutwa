@@ -39,3 +39,18 @@ test('templates persist as independent snapshots and omit task-specific state',(
  assert.equal(a.status,'Backlog');assert.equal(a.due,'');assert.equal(a.sprintId,undefined);assert.equal(a.prerequisite,undefined)
  assert.equal(a.checklist?.[0].done,false);assert.notEqual(a.checklist?.[0].id,b.checklist?.[0].id)
 })
+import {batch,revert,validate,defaults} from '../src/workspace.ts'
+test('bulk only changes selected IDs and undo preserves subsequent edits',()=>{
+ const rows=seed(),ids=new Set([rows[0].id,rows[1].id]),{rows:next,patches}=batch(rows,ids,'Completed')
+ assert.equal(next[0].status,'Completed');assert.deepEqual(next.slice(2),rows.slice(2))
+ next[1]={...next[1],status:'In progress'};assert.equal(revert(next,patches)[1].status,'In progress')
+ assert.deepEqual(revert(next,patches)[0],rows[0])
+})
+test('board backup round trips legacy table IDs and rejects dangling links, cycles and unknown scopes',()=>{
+ const rows=seed();rows[1].prerequisite=rows[0].id;rows[0].position={x:30,y:60}
+ const board={format:'khutwa-board',version:1,board:{id:'original',name:'Home',archived:false,tables:[{id:'main',name:'Tasks'}]},tasks:rows,sprints:[],templates:[snapshot(rows[0])],views:[{...defaults,id:'v',name:'Review',tableId:'main'}]}
+ const check=()=>validate(JSON.stringify(board))
+ assert.deepEqual(check(),board);rows[0].prerequisite=rows[1].id;assert.throws(check);delete rows[0].prerequisite
+ rows[1].prerequisite='missing';assert.throws(check);delete rows[1].prerequisite;rows[1].tableId='missing';assert.throws(check);delete rows[1].tableId
+ rows[1].id=rows[0].id;assert.throws(check);assert.throws(()=>validate('{'))
+})

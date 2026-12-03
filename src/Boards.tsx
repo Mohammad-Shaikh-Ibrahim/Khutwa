@@ -1,3 +1,4 @@
+import BoardBackup from './BoardBackup'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 export interface TableInfo {id:string;name:string}
 export interface BoardInfo {id:string;name:string;archived:boolean;tables:TableInfo[]}
@@ -31,7 +32,7 @@ export function Boards({children}:{children:(b:BoardInfo,t:TableInfo,controls:Re
   }
   const controls=<section className="board-controls" aria-label="Boards and tables"><div><label>Board<select aria-label="Select board" value={board.id} onChange={e=>{const b=data.boards.find(b=>b.id===e.target.value)!;persist({...data,board:b.id,table:b.tables[0].id})}}>{data.boards.map(b=><option key={b.id} value={b.id}>{b.name}{b.archived?' (archived)':''}</option>)}</select></label><button onClick={()=>open('New board')}>New board</button></div>
     <div><label>Table<select aria-label="Select table" value={table.id} onChange={e=>persist({...data,table:e.target.value})}>{board.tables.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>{!board.archived&&<button onClick={()=>open('New table')}>New table</button>}</div>
-    <details><summary>Manage</summary><div><button onClick={()=>open('Rename board')}>Rename board</button><button onClick={()=>open('Rename table')}>Rename table</button><button onClick={()=>modify({...board,archived:!board.archived})}>{board.archived?'Restore board':'Archive board'}</button></div></details>
+    <BoardBackup board={board} activate={b=>{const latest=read();const value={boards:[...latest.boards,b],board:b.id,table:b.tables[0].id};localStorage.setItem(key,JSON.stringify(value));setData(value)}}/><details><summary>Manage</summary><div><button onClick={()=>open('Rename board')}>Rename board</button><button onClick={()=>open('Rename table')}>Rename table</button><button onClick={()=>modify({...board,archived:!board.archived})}>{board.archived?'Restore board':'Archive board'}</button></div></details>
     {error&&<p role="alert">{error}</p>}</section>
   return <>{children(board,table,controls)}<dialog ref={dialog} aria-label="Board settings"><form onSubmit={e=>{e.preventDefault();submit()}}><h2>{action}</h2><label>Name<input required maxLength={80} value={name} onChange={e=>setName(e.target.value)}/></label><footer><button type="button" onClick={()=>dialog.current?.close()}>Cancel</button><button disabled={!name.trim()}>Save name</button></footer></form></dialog></>
 }
