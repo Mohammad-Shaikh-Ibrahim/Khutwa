@@ -71,3 +71,9 @@ Board backup downloads a versioned JSON file for the selected board, including e
 Jump to a date to see its Monday–Sunday week. Below the calendar, select an existing undated task and a date to schedule it. The picker follows the current table, sprint, search and priority filters. Select All dates to include undated work. Open a scheduled task to change its due date. Saving a task outside active filters shows a confirmation explaining why it is hidden.
 
 Table and List offer **Export filtered CSV** for every matching row, in the displayed sort order. It includes title, status, priority, due date, label and sprint. Spreadsheet formula prefixes are neutralized. Files download locally; use Board backup for complete recovery. See the [feature comparison](docs/FEATURE_COMPARISON.md).
+
+### Find tasks and repeat work
+
+Find task (Ctrl/Command+K outside editors) searches active boards by task title, label, board or table. Choose a result to open its editor in the correct table with filters reset. Archived boards are excluded.
+
+Set Repeat on completion to Daily or Weekly. Completing an existing task creates one fresh backlog task in the same table, one or seven calendar days after its due date (or after today if undated). Overdue series advance one occurrence at a time. The new task keeps title, label, priority and checklist text; its checklist is unchecked, and sprint and prerequisite start empty. The completed occurrence stays in history. Undoing or reopening it keeps the new occurrence; completing the original again does not generate a duplicate.

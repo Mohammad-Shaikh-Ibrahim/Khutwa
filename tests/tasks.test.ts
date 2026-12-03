@@ -61,3 +61,12 @@ test('CSV quotes and neutralizes spreadsheet payloads and preserves Unicode',()=
  assert.equal(csvCell('\tx'),'"\'\tx"')
  assert.ok(tableCsv([],new Map()).startsWith('\ufeff"Task"'))
 })
+import {recurringTransitions} from '../src/tasks.ts'
+test('completion creates one independent next occurrence across year boundary and undo/recompletion',()=>{
+ const t:typeof rows[number]={...seed()[0],due:'2026-12-31',repeat:'Weekly',tableId:'t',sprintId:'s',prerequisite:'p',checklist:[{id:'c',title:'Review',done:true}]}
+ const rows=seed();const done=recurringTransitions([t],[{...t,status:'Completed'}]);assert.equal(done.length,2)
+ const next=done[1];assert.equal(next.due,'2027-01-07');assert.equal(next.status,'Backlog');assert.equal(next.tableId,'t');assert.equal(next.sprintId,undefined);assert.equal(next.prerequisite,undefined);assert.notEqual(next.id,t.id);assert.equal(next.checklist?.[0].done,false)
+ const reopened=recurringTransitions(done,[{...done[0],status:'Backlog'},next])
+ assert.equal(recurringTransitions(reopened,[{...reopened[0],status:'Completed'},next]).length,2)
+ assert.equal(recurringTransitions([t],[{...t,due:'',repeat:'Daily',status:'Completed'}],new Date(2028,1,28))[1].due,'2028-02-29')
+})

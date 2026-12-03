@@ -7,15 +7,16 @@ import SavedViews from './SavedViews'
 import {batch,revert,type Patch,type Filter} from './workspace'
 import Templates from './Templates'
 import {tableCsv} from './csv'
+import type {Jump} from './GlobalSearch'
 import Calendar from './Calendar'
 import Canvas from './Canvas'
 import {Sprints,readSprints,sprintKey,type Sprint} from './Sprints'
 import Move from './Move'
 import Editor from './Editor'
-import {blocker,canDepend,day,decode,load,metrics,moveTask,priorities,stages,storageKey,type Task} from './tasks'
+import {blocker,canDepend,day,decode,load,metrics,moveTask,recurringTransitions,priorities,stages,storageKey,type Task} from './tasks'
 import './style.css'
 
-function App({board,table,controls}:{board:BoardInfo;table:TableInfo;controls:ReactNode}){
+function App({board,table,controls,jump}:{jump:Jump|null;board:BoardInfo;table:TableInfo;controls:ReactNode}){
   const namespace=(key:string)=>board.id==='original'?key:key+'.'+board.id
   const taskKey=namespace(storageKey),sprintsKey=namespace(sprintKey)
   const belongs=(t:Task)=>(t.tableId??'main')===table.id
@@ -30,7 +31,7 @@ function App({board,table,controls}:{board:BoardInfo;table:TableInfo;controls:Re
       const latest=load(taskKey)
       if(latest.error)throw Error(latest.error)
       if(JSON.stringify(latest.tasks.filter(belongs))!==JSON.stringify(tasks)){setTasks(latest.tasks);setError('This table changed in another tab. Review it and try again.');return false}
-      const merged=[...latest.tasks.filter(t=>!belongs(t)),...next.map(t=>({...t,tableId:t.tableId??table.id}))]
+      const merged=[...latest.tasks.filter(t=>!belongs(t)),...recurringTransitions(tasks,next).map(t=>({...t,tableId:t.tableId??table.id}))]
       localStorage.setItem(taskKey,JSON.stringify(merged));setTasks(merged);setError('');return true
     }catch{setError('Could not save task changes in this browser.');return false}
   }
@@ -44,6 +45,13 @@ function App({board,table,controls}:{board:BoardInfo;table:TableInfo;controls:Re
     try{localStorage.setItem(sprintsKey,JSON.stringify(next))}catch{setError('Sprint changes are available in this tab only.')}
   }
   const [focus,setFocus]=useState('All dates')
+  useEffect(()=>{
+    if(!jump||jump.board!==board.id||jump.table!==table.id)return
+    const task=load(taskKey).tasks.find(t=>t.id===jump.task&&(t.tableId??'main')===table.id)
+    if(!task){setError('That task is no longer available.');return}
+    setQuery('');setPriority('All priorities');setFocus('All dates');setScope('');setSort('Manual');setView('List');setEditor(task)
+  },[jump?.key])
+
   const movable=!scope && view==='Board' && sort==='Manual' && !query.trim() && priority==='All priorities' && focus==='All dates'
   const stats=metrics(tasks)
   const [calendarNotice,setCalendarNotice]=useState('')
@@ -91,4 +99,4 @@ function App({board,table,controls}:{board:BoardInfo;table:TableInfo;controls:Re
     {editor&&<Editor tables={board.tables} tableId={table.id} tasks={tasks} sprints={sprints} task={editor} close={()=>setEditor(null)} save={t=>{if(t.prerequisite&&!canDepend(tasks,t.id,t.prerequisite)){setError('Prerequisite changed. Choose another task.');return}if(change(editor.id?tasks.map(x=>x.id===t.id?t:x):[...tasks,t])){if(view==='Calendar')calendarFeedback(t);setEditor(null)}}} remove={()=>{const removed={task:editor,dependents:tasks.filter(t=>t.prerequisite===editor.id).map(t=>t.id)};if(!change(tasks.filter(t=>t.id!==editor.id).map(t=>t.prerequisite===editor.id?{...t,prerequisite:undefined}:t)))return;setDeleted(removed);setEditor(null)}}/>}
   </>}</main></>
 }
-createRoot(document.getElementById('root')!).render(<Boards>{(board,table,controls)=><App key={board.id+table.id} board={board} table={table} controls={controls}/>}</Boards>)
+createRoot(document.getElementById('root')!).render(<Boards>{(board,table,controls,jump)=><App jump={jump?.board===board.id&&jump.table===table.id?jump:null} key={board.id+table.id} board={board} table={table} controls={controls}/>}</Boards>)

@@ -3,7 +3,7 @@ export const priorities = ['High', 'Medium', 'Low'] as const
 export type Stage = typeof stages[number]
 export type Priority = typeof priorities[number]
 export interface Item { id: string; title: string; done: boolean }
-export interface Task { tableId?:string; prerequisite?:string; sprintId?: string; position?: {x:number;y:number}; checklist?: Item[]; id: string; title: string; status: Stage; priority: Priority; due: string; label: string }
+export interface Task { repeat?:'Daily'|'Weekly'; repeatIssued?:boolean; tableId?:string; prerequisite?:string; sprintId?: string; position?: {x:number;y:number}; checklist?: Item[]; id: string; title: string; status: Stage; priority: Priority; due: string; label: string }
 export const storageKey = 'taskmanger.workspace.v1'
 export function day(offset = 0, now = new Date()) {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset)
@@ -32,6 +32,7 @@ export function decode(raw: string, legacy = false): Task[] {
   return rows.map(row => {
     const t = legacy ? {id:row.id,title:row.text,status:row.completed?'Completed':'Backlog',priority:priorities.find(p=>p.toLowerCase()===row.priority)??'Medium',due:row.dueDate??'',label:row.category??''} : row
     if (!t || !['id','title','due','label'].every(k=>typeof t[k]==='string') || !stages.includes(t.status) || !priorities.includes(t.priority)) throw Error('Invalid task')
+    if(t.repeat!==undefined&&!['Daily','Weekly'].includes(t.repeat)||t.repeatIssued!==undefined&&typeof t.repeatIssued!=='boolean')throw Error('Invalid repeat rule')
     if (t.checklist !== undefined && (!Array.isArray(t.checklist) || !t.checklist.every((i: Item)=>i && typeof i.id==='string' && typeof i.title==='string' && typeof i.done==='boolean'))) throw Error('Invalid checklist')
     return t
   })
@@ -80,4 +81,17 @@ export function templateDraft(template:Template):Task {
 export function weekDates(anchor:Date) {
   const mondayOffset=(anchor.getDay()+6)%7
   return Array.from({length:7},(_,i)=>day(i-mondayOffset,anchor))
+}
+
+export function recurringTransitions(previous:Task[], next:Task[], now=new Date()):Task[]{
+  const prior=new Map(previous.map(t=>[t.id,t])), additions:Task[]=[]
+  const rows=next.map(t=>{
+    const old=prior.get(t.id)
+    if(!old||old.status==='Completed'||t.status!=='Completed'||!t.repeat||old.repeatIssued||t.repeatIssued)return t
+    const base=t.due?new Date(t.due+'T12:00:00'):now
+    additions.push({id:crypto.randomUUID(),title:t.title,label:t.label,priority:t.priority,status:'Backlog',tableId:t.tableId,
+      due:day(t.repeat==='Daily'?1:7,base),repeat:t.repeat,checklist:t.checklist?.map(i=>({id:crypto.randomUUID(),title:i.title,done:false}))})
+    return {...t,repeatIssued:true}
+  })
+  return [...rows,...additions]
 }
