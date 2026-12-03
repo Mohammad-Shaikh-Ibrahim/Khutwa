@@ -305,4 +305,5 @@ Object.assign(arabic,{
 arabic["Move between stages here. For manual ordering, clear filters and choose Manual."]="يمكنك نقل المهام بين المراحل. لترتيب البطاقات يدويًا، أزل المرشحات واختر الترتيب اليدوي."
 Object.assign(arabic,{"Month":"شهر","Week":"أسبوع","Next month":"الشهر التالي","Previous month":"الشهر السابق","No tasks on this date":"لا توجد مهام في هذا التاريخ"})
 Object.assign(arabic,{"Earliest allowed date":"أبكر تاريخ مسموح هو","Latest allowed date":"آخر تاريخ مسموح هو","Enter a complete date":"أدخل التاريخ كاملًا","Choose a date":"اختر تاريخًا"})
+Object.assign(arabic,{"Profile":"الملف الشخصي","Boards":"اللوحات","Sprint order":"ترتيب دورات العمل","Move up":"نقل للأعلى","Move down":"نقل للأسفل","Display name":"اسم العرض","Saved on this device":"محفوظ على هذا الجهاز","Local profile":"ملف محلي في هذا المتصفح","Return to workspace":"العودة إلى مساحة العمل"})
 export function tr(text:string){return document.documentElement.lang==="ar" ? arabic[text] ?? text : text}

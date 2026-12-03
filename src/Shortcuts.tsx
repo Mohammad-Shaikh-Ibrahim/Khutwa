@@ -15,7 +15,7 @@ export default function Shortcuts({create,enabled}:{create:()=>void;enabled:bool
     window.addEventListener('keydown',key)
     return ()=>window.removeEventListener('keydown',key)
   },[create,enabled])
-  return <><button onClick={()=>dialog.current?.showModal()} aria-label={tr('Keyboard shortcuts')}>?</button><dialog ref={dialog} aria-label={tr('Keyboard shortcuts')}><h2>{tr('Keyboard shortcuts')}</h2>
+  return <><button className="shortcut-trigger" title={tr("Keyboard shortcuts")} onClick={()=>dialog.current?.showModal()} aria-label={tr('Keyboard shortcuts')}>?</button><dialog ref={dialog} aria-label={tr('Keyboard shortcuts')}><h2>{tr('Keyboard shortcuts')}</h2>
   <dl>{[['N','New task'],['/','Search this table'],['Ctrl/⌘ K','Find task'],['?','Keyboard shortcuts']].map(([key,label])=><div key={key}><dt><kbd>{key}</kbd></dt><dd>{tr(label)}</dd></div>)}</dl>
   <button onClick={()=>dialog.current?.close()}>{tr('Close')}</button></dialog></>
 }

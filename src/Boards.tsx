@@ -4,7 +4,7 @@ import BoardBackup from './BoardBackup'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 export interface TableInfo {id:string;name:string}
 export interface BoardInfo {id:string;name:string;archived:boolean;tables:TableInfo[]}
-type Catalog={boards:BoardInfo[];board:string;table:string}
+type Catalog={lastTables?:Record<string,string>;boards:BoardInfo[];board:string;table:string}
 const key='khutwa.boards.v1'
 const initial:Catalog={boards:[{id:'original',name:'My workspace',archived:false,tables:[{id:'main',name:'Tasks'}]}],board:'original',table:'main'}
 function read():Catalog {
@@ -37,7 +37,7 @@ export function Boards({children}:{children:(b:BoardInfo,t:TableInfo,controls:Re
   const drawerTrigger=useRef<HTMLButtonElement>(null)
   const controls=<div className="workspace-rail" onKeyDown={e=>{if(e.key==='Escape'&&expanded&&!(e.target as HTMLElement).closest('dialog')){setExpanded(false);drawerTrigger.current?.focus()}}}>
     <button className="drawer-trigger" ref={drawerTrigger} aria-controls="workspace-navigation" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{tr("Workspace")} <span aria-hidden="true">{expanded?'−':'+'}</span></button>
-    <section id="workspace-navigation" data-expanded={expanded} className="board-controls" aria-label={tr("Boards and tables")}><h2>{tr("Workspace")}</h2><div><label>{tr("Board")}<select aria-label={tr("Select board")} value={board.id} onChange={e=>{const b=data.boards.find(b=>b.id===e.target.value)!;persist({...data,board:b.id,table:b.tables[0].id})}}>{data.boards.map(b=><option key={b.id} value={b.id}>{b.name}{b.archived?tr(' (archived)'):''}</option>)}</select></label><button onClick={()=>open('New board')}>{tr("New board")}</button></div>
+    <section id="workspace-navigation" data-expanded={expanded} className="board-controls" aria-label={tr("Boards and tables")}><h2>{tr("Workspace")}</h2><div className="board-index"><strong>{tr("Boards")}</strong>{data.boards.map(b=><button key={b.id} aria-current={board.id===b.id?'page':undefined} onClick={()=>{const remembered=data.lastTables?.[b.id];persist({...data,lastTables:{...data.lastTables,[board.id]:table.id},board:b.id,table:b.id===board.id?table.id:b.tables.find(t=>t.id===remembered)?.id??b.tables[0].id});setExpanded(false)}}>{b.name}{b.archived?tr(" (archived)"):""}</button>)}<button onClick={()=>open('New board')}>{tr("New board")}</button></div>
     <div><label>{tr("Table")}<select aria-label={tr("Select table")} value={table.id} onChange={e=>persist({...data,table:e.target.value})}>{board.tables.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>{!board.archived&&<button onClick={()=>open('New table')}>{tr("New table")}</button>}</div>
     <GlobalSearch boards={data.boards} jump={j=>{const latest=read();if(!latest.boards.some(b=>b.id===j.board&&!b.archived&&b.tables.some(t=>t.id===j.table)))return;persist({...latest,board:j.board,table:j.table});setJump(j)}}/><BoardBackup board={board} activate={b=>{const latest=read();const value={boards:[...latest.boards,b],board:b.id,table:b.tables[0].id};localStorage.setItem(key,JSON.stringify(value));setData(value)}}/><details><summary>{tr("Manage")}</summary><div><button onClick={()=>open('Rename board')}>{tr("Rename board")}</button><button onClick={()=>open('Rename table')}>{tr("Rename table")}</button><button onClick={()=>modify({...board,archived:!board.archived})}>{board.archived?tr('Restore board'):tr('Archive board')}</button></div></details>
     {error&&<p role="alert">{tr(error)}</p>}</section></div>
