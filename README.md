@@ -30,4 +30,4 @@ The Vite base matches the repository name, /KhutwaBoard/. Build with npm run bui
 
 In manual order, drag the Move handle onto a card to insert before it, or onto a column background to append. Click Move (or press Enter) to choose the destination and position with a keyboard or on touch screens. Clear filters before reordering. Today and Overdue show unfinished dated tasks.
 
-Open a card to add or check off checklist items. Progress appears on the board. The theme follows your system until you select Light or Dark. Theme choice and tasks persist across reloads. The previous workspace storage key is retained so tasks on the same GitHub Pages origin survive the repository rename.
+Open a card to add or check off checklist items. Progress appears on the board. The theme follows your system until you use the sun/moon button in the header. Theme choice and tasks persist across reloads. The previous workspace storage key is retained so tasks on the same GitHub Pages origin survive the repository rename.

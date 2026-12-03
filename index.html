@@ -1,1 +1,23 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#43364f"><title>Khutwa Board · Workspace</title></head><body style="margin:0"><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#382d42">
+  <title>Khutwa Board · Workspace</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%khutwa-mark.png">
+  <link rel="icon" type="image/svg+xml" href="%BASE_URL%khutwa-mark.svg">
+  <script>
+    try {
+      const saved = localStorage.getItem('khutwa.theme');
+      if (saved === 'Light' || saved === 'Dark') document.documentElement.dataset.theme = saved.toLowerCase();
+    } catch {}
+  </script>
+  <style>
+    :root {background:#faf8f5;color-scheme:light}
+    :root[data-theme=dark] {background:#211f26;color-scheme:dark}
+    @media(prefers-color-scheme:dark){:root:not([data-theme=light]){background:#211f26;color-scheme:dark}}
+  </style>
+</head>
+<body style="margin:0"><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+</html>
