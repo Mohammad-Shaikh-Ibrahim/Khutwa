@@ -3,8 +3,8 @@ import {day,type Task} from './tasks'
 
 export interface Sprint {id:string;name:string;goal:string;start:string;end:string;archived:boolean}
 export const sprintKey='khutwa.sprints.v1'
-export function readSprints(): Sprint[] {
-  const rows=JSON.parse(localStorage.getItem(sprintKey)??'[]')
+export function readSprints(key=sprintKey): Sprint[] {
+  const rows=JSON.parse(localStorage.getItem(key)??'[]')
   if(!Array.isArray(rows)||!rows.every(s=>s&&['id','name','goal','start','end'].every(k=>typeof s[k]==='string')&&typeof s.archived==='boolean'))throw Error('Could not read saved sprints')
   return rows
 }

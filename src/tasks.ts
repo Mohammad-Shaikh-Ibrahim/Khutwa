@@ -3,7 +3,7 @@ export const priorities = ['High', 'Medium', 'Low'] as const
 export type Stage = typeof stages[number]
 export type Priority = typeof priorities[number]
 export interface Item { id: string; title: string; done: boolean }
-export interface Task { prerequisite?:string; sprintId?: string; position?: {x:number;y:number}; checklist?: Item[]; id: string; title: string; status: Stage; priority: Priority; due: string; label: string }
+export interface Task { tableId?:string; prerequisite?:string; sprintId?: string; position?: {x:number;y:number}; checklist?: Item[]; id: string; title: string; status: Stage; priority: Priority; due: string; label: string }
 export const storageKey = 'taskmanger.workspace.v1'
 export function day(offset = 0, now = new Date()) {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset)
@@ -36,10 +36,11 @@ export function decode(raw: string, legacy = false): Task[] {
     return t
   })
 }
-export function load() {
+export function load(key=storageKey) {
   try {
-    const saved=localStorage.getItem(storageKey)
+    const saved=localStorage.getItem(key)
     if(saved!==null) return {tasks:decode(saved),error:''}
+    if(key!==storageKey)return {tasks:[] as Task[],error:''}
     const legacy=localStorage.getItem('tasks')
     return {tasks:legacy===null?seed():decode(legacy,true),error:''}
   } catch { return {tasks:[] as Task[],error:'Saved workspace could not be read. Changes are available in this tab only.'} }

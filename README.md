@@ -47,3 +47,13 @@ Choose a prerequisite in the task editor. Unfinished cards identify their unfini
 Calendar shows a Monday–Sunday week using local dates. Navigate by week or return to Today. Select a task to edit it, or use a day's plus button to create a task due that day. The weekly agenda on small screens uses the same search, priority, deadline and sprint filters. Undated tasks remain available in the other views.
 
 Open Templates to save a snapshot of an existing task, remove a template or start a new task from one. Each draft copies the title, priority, label and checklist text. Checklist items get fresh IDs and start unchecked. Save the draft to create a new backlog task. Dependencies, sprint membership and deadlines start empty. Templates persist locally under khutwa.templates.v1.
+
+## Boards and tables
+
+Use **New board** for a separate workspace with one empty Tasks table. Add named tables with **New table**, and switch between them above the workspace. Manage lets you rename boards and tables or archive and restore an entire board without deleting its contents. Selection persists on this browser.
+
+Each table owns its task rows. Board (Kanban), Table, List, Canvas and Calendar all show those same rows. Table provides editable status and priority columns and scrolls horizontally on small screens. Search, dashboard metrics, dependencies, positions and Kanban ordering operate on the selected table. Sprint definitions, sprint progress and templates belong to the board; filtering by sprint shows only matching rows from the current table. The theme applies across boards.
+
+To move a task within its board, open its editor, choose another table and save. Its ID, checklist and sprint assignment travel with it. Remove prerequisite links in both directions before moving. There is no cross-board transfer.
+
+The first board uses the original task, sprint and template keys in place. Earlier rows without table IDs belong to its default Tasks table. Additional boards use separate keys and start empty. Board names, table names and the current selection live under khutwa.boards.v1.
