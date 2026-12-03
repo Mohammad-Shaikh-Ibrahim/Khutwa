@@ -6,6 +6,7 @@ import TaskTable from './TaskTable'
 import SavedViews from './SavedViews'
 import {batch,revert,type Patch,type Filter} from './workspace'
 import Templates from './Templates'
+import {tableCsv} from './csv'
 import Calendar from './Calendar'
 import Canvas from './Canvas'
 import {Sprints,readSprints,sprintKey,type Sprint} from './Sprints'
@@ -45,7 +46,9 @@ function App({board,table,controls}:{board:BoardInfo;table:TableInfo;controls:Re
   const [focus,setFocus]=useState('All dates')
   const movable=!scope && view==='Board' && sort==='Manual' && !query.trim() && priority==='All priorities' && focus==='All dates'
   const stats=metrics(tasks)
-  const filtered=tasks.filter(t=>(!scope||(scope==='unassigned'?!t.sprintId:t.sprintId===scope))&&(focus==='All dates'||(t.status!=='Completed'&&t.due&&(focus==='Today'?t.due===day():t.due<day())))&&(priority==='All priorities'||t.priority===priority)&&(t.title+' '+t.label).toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>sort==='Manual'?0:sort==='Priority'?priorities.indexOf(a.priority)-priorities.indexOf(b.priority):sort==='Title'?a.title.localeCompare(b.title):(a.due||'9999').localeCompare(b.due||'9999'))
+  const [calendarNotice,setCalendarNotice]=useState('')
+  const matches=(t:Task)=>(!scope||(scope==='unassigned'?!t.sprintId:t.sprintId===scope))&&(focus==='All dates'||(t.status!=='Completed'&&t.due&&(focus==='Today'?t.due===day():t.due<day())))&&(priority==='All priorities'||t.priority===priority)&&(t.title+' '+t.label).toLowerCase().includes(query.trim().toLowerCase())
+  const filtered=tasks.filter(matches).sort((a,b)=>sort==='Manual'?0:sort==='Priority'?priorities.indexOf(a.priority)-priorities.indexOf(b.priority):sort==='Title'?a.title.localeCompare(b.title):(a.due||'9999').localeCompare(b.due||'9999'))
   const [picked,setPicked]=useState<string[]>([]),[bulkValue,setBulkValue]=useState(''),[undo,setUndo]=useState<Patch[]>([])
   const visibleIds=new Set(filtered.map(t=>t.id)),selected=new Set(picked.filter(id=>visibleIds.has(id)))
   const selectionKey=JSON.stringify([query,priority,focus,sort,scope,view])
@@ -53,6 +56,13 @@ function App({board,table,controls}:{board:BoardInfo;table:TableInfo;controls:Re
   const toggle=(id:string)=>setPicked(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id])
   const checkbox=(t:Task)=><input type="checkbox" aria-label={'Select '+t.title} checked={selected.has(t.id)} onChange={()=>toggle(t.id)}/>
   const apply=(f:Filter)=>{setQuery(f.query);setPriority(f.priority);setFocus(f.focus);setSort(f.sort);setScope(f.scope);setView(f.view)}
+  function exportCsv(){
+    const contents=tableCsv(filtered,new Map(sprints.map(s=>[s.id,s.name])))
+    const url=URL.createObjectURL(new Blob([contents],{type:'text/csv;charset=utf-8'}))
+    const link=document.createElement('a');link.href=url;link.download=table.name+'.csv';link.click()
+    setTimeout(()=>URL.revokeObjectURL(url),1000)
+  }
+  function calendarFeedback(t:Task){setCalendarNotice(t.title+' saved'+(t.due?' for '+t.due:' without a due date')+'.'+(!matches(t)?' Current filters hide this task.':'') )}
   function newTask(due=''){setEditor({sprintId:sprints.find(s=>s.id===scope&&!s.archived)?.id,id:'',title:'',label:'',status:'Backlog',priority:'Medium',due})}
   function card(t:Task){const blocked=blocker(tasks,t);return <div className="cardwrap" data-task={t.id} key={t.id}>{view==='List'&&checkbox(t)}<button className="task" onClick={()=>setEditor(t)} aria-label={'Edit '+t.title}>
     <span className="tasktop"><span className="tag">{t.label||'Unlabeled'}</span><span className="edit" aria-hidden="true">↗</span></span>
@@ -67,18 +77,18 @@ function App({board,table,controls}:{board:BoardInfo;table:TableInfo;controls:Re
     <section aria-labelledby="tasks"><header className="boardhead"><h2 id="tasks">Task workspace</h2><SavedViews storage={namespace('khutwa.views.v1')} table={table.id} filter={{query,priority,focus,sort,view,scope}} apply={apply}/><Templates storeKey={namespace('khutwa.templates.v1')} tasks={tasks} create={setEditor}/><div className="switch">{['Board','Table','List','Canvas','Calendar'].map(v=><button aria-pressed={v===view} key={v} onClick={()=>setView(v)}>{v}</button>)}</div></header>
     <Sprints sprints={sprints} tasks={allTasks} scope={scope} select={setScope} save={saveSprint}/>
     <div className="tools"><label>Search<input aria-label="Search tasks" type="search" placeholder="Search tasks or labels" value={query} onChange={e=>setQuery(e.target.value)}/></label><label>Priority<select aria-label="Filter priority" value={priority} onChange={e=>setPriority(e.target.value)}>{['All priorities',...priorities].map(v=><option key={v}>{v}</option>)}</select></label><label>Deadline<select aria-label="Focus dates" value={focus} onChange={e=>setFocus(e.target.value)}>{['All dates','Today','Overdue'].map(v=><option key={v}>{v}</option>)}</select></label><label>Sort by<select aria-label="Sort tasks"  value={sort} onChange={e=>setSort(e.target.value)}>{['Manual','Due date','Priority','Title'].map(v=><option key={v} value={v}>{v}</option>)}</select></label></div>
-    {(view==='List'||view==='Table')&&<div className="bulk"><label><input type="checkbox" aria-label="Select visible rows" checked={filtered.length>0&&selected.size===filtered.length} onChange={e=>setPicked(e.target.checked?filtered.map(t=>t.id):[])}/> Select visible</label><span>{selected.size} of {filtered.length} selected · {table.name}</span>
+    {(view==='List'||view==='Table')&&<div className="bulk"><button title="Download all filtered rows in this table" onClick={exportCsv}>Export filtered CSV</button><label><input type="checkbox" aria-label="Select visible rows" checked={filtered.length>0&&selected.size===filtered.length} onChange={e=>setPicked(e.target.checked?filtered.map(t=>t.id):[])}/> Select visible</label><span>{selected.size} of {filtered.length} selected · {table.name}</span>
       <select aria-label="Bulk change" value={bulkValue} onChange={e=>setBulkValue(e.target.value)}><option value="">Choose change</option><optgroup label="Set status">{stages.map(s=><option key={s}>{s}</option>)}</optgroup><optgroup label="Set priority">{priorities.map(s=><option key={s}>{s}</option>)}</optgroup></select>
       <button disabled={!selected.size||!bulkValue} onClick={()=>{const result=batch(tasks,selected,bulkValue);if(change(result.rows)){if(result.patches.length)setUndo(result.patches);setPicked([]);setBulkValue('')}}}>Apply to selected</button>
       {!!undo.length&&<button onClick={()=>{if(change(revert(tasks,undo)))setUndo([])}}>Undo bulk change</button>}</div>}
-    {view==='Board'&&!movable&&<p className="boundary">Choose All tasks, clear filters, and select manual order to move cards.</p>}{view==='Board'?<div className="board">{stages.map((s,i)=>{const group=filtered.filter(t=>t.status===s);return <section key={s} data-stage={s} className={'lane lane'+i}><h3>{s}<span>{group.length}</span></h3>{group.map(card)}{!group.length&&<p className="empty">{tasks.some(t=>t.status===s)?'No matching tasks':'No tasks in this stage yet'}</p>}</section>})}</div>:view==='Table'?<TaskTable checkbox={checkbox} rows={filtered} tasks={tasks} sprints={sprints} edit={setEditor} save={t=>change(tasks.map(row=>row.id===t.id?t:row))}/>:view==='Calendar'?<Calendar tasks={filtered} open={setEditor} create={newTask}/>:view==='Canvas'?<Canvas tasks={tasks} visible={filtered} card={card} place={(id,position)=>change(tasks.map(t=>t.id===id?{...t,position}:t))}/>:<div className="list">{filtered.map(card)}{!filtered.length&&<p>No matching tasks</p>}</div>}</section>
+    {view==='Board'&&!movable&&<p className="boundary">Choose All tasks, clear filters, and select manual order to move cards.</p>}{view==='Board'?<div className="board">{stages.map((s,i)=>{const group=filtered.filter(t=>t.status===s);return <section key={s} data-stage={s} className={'lane lane'+i}><h3>{s}<span>{group.length}</span></h3>{group.map(card)}{!group.length&&<p className="empty">{tasks.some(t=>t.status===s)?'No matching tasks':'No tasks in this stage yet'}</p>}</section>})}</div>:view==='Table'?<TaskTable checkbox={checkbox} rows={filtered} tasks={tasks} sprints={sprints} edit={setEditor} save={t=>change(tasks.map(row=>row.id===t.id?t:row))}/>:view==='Calendar'?<Calendar notice={calendarNotice} dateFilter={focus} schedule={(t,due)=>{const updated={...t,due};const ok=change(tasks.map(row=>row.id===t.id?updated:row));if(ok)calendarFeedback(updated);return !!ok}} tasks={filtered} open={setEditor} create={newTask}/>:view==='Canvas'?<Canvas tasks={tasks} visible={filtered} card={card} place={(id,position)=>change(tasks.map(t=>t.id===id?{...t,position}:t))}/>:<div className="list">{filtered.map(card)}{!filtered.length&&<p>No matching tasks</p>}</div>}</section>
     <p className="boundary">Stored in this browser.</p>
     {(error||sprintLoad.error)&&<p role="alert">{error||sprintLoad.error}</p>}
     {deleted&&<aside role="status">Task deleted. <button onClick={()=>{if(!tasks.some(t=>t.id===deleted.task.id)){
       const restored={...deleted.task};if(restored.prerequisite&&!canDepend(tasks,restored.id,restored.prerequisite))delete restored.prerequisite
       const next=[...tasks,restored];if(!change(next.map(t=>deleted.dependents.includes(t.id)&&!t.prerequisite&&canDepend(next,t.id,restored.id)?{...t,prerequisite:restored.id}:t)))return
     }setDeleted(null)}}>Undo</button></aside>}
-    {editor&&<Editor tables={board.tables} tableId={table.id} tasks={tasks} sprints={sprints} task={editor} close={()=>setEditor(null)} save={t=>{if(t.prerequisite&&!canDepend(tasks,t.id,t.prerequisite)){setError('Prerequisite changed. Choose another task.');return}if(change(editor.id?tasks.map(x=>x.id===t.id?t:x):[...tasks,t]))setEditor(null)}} remove={()=>{const removed={task:editor,dependents:tasks.filter(t=>t.prerequisite===editor.id).map(t=>t.id)};if(!change(tasks.filter(t=>t.id!==editor.id).map(t=>t.prerequisite===editor.id?{...t,prerequisite:undefined}:t)))return;setDeleted(removed);setEditor(null)}}/>}
+    {editor&&<Editor tables={board.tables} tableId={table.id} tasks={tasks} sprints={sprints} task={editor} close={()=>setEditor(null)} save={t=>{if(t.prerequisite&&!canDepend(tasks,t.id,t.prerequisite)){setError('Prerequisite changed. Choose another task.');return}if(change(editor.id?tasks.map(x=>x.id===t.id?t:x):[...tasks,t])){if(view==='Calendar')calendarFeedback(t);setEditor(null)}}} remove={()=>{const removed={task:editor,dependents:tasks.filter(t=>t.prerequisite===editor.id).map(t=>t.id)};if(!change(tasks.filter(t=>t.id!==editor.id).map(t=>t.prerequisite===editor.id?{...t,prerequisite:undefined}:t)))return;setDeleted(removed);setEditor(null)}}/>}
   </>}</main></>
 }
 createRoot(document.getElementById('root')!).render(<Boards>{(board,table,controls)=><App key={board.id+table.id} board={board} table={table} controls={controls}/>}</Boards>)

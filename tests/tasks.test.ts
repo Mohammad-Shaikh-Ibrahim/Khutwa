@@ -54,3 +54,10 @@ test('board backup round trips legacy table IDs and rejects dangling links, cycl
  rows[1].prerequisite='missing';assert.throws(check);delete rows[1].prerequisite;rows[1].tableId='missing';assert.throws(check);delete rows[1].tableId
  rows[1].id=rows[0].id;assert.throws(check);assert.throws(()=>validate('{'))
 })
+import {csvCell,tableCsv} from '../src/csv.ts'
+test('CSV quotes and neutralizes spreadsheet payloads and preserves Unicode',()=>{
+ assert.equal(csvCell('  =1+2'),'"\'  =1+2"')
+ assert.equal(csvCell('a,"b"\nج'),'"a,""b""\nج"')
+ assert.equal(csvCell('\tx'),'"\'\tx"')
+ assert.ok(tableCsv([],new Map()).startsWith('\ufeff"Task"'))
+})

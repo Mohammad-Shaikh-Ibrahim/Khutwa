@@ -65,3 +65,9 @@ In Table or List, select individual tasks or all visible rows and apply a status
 Saved views remember the current table's search, priority, deadline, sprint, sort and presentation. Save a named configuration, then apply, rename or delete it from Saved views. Reset filters returns to the default board view.
 
 Board backup downloads a versioned JSON file for the selected board, including every table, task, checklist, dependency, position, sprint, template and saved view. Keep downloads in a safe place: they contain readable task data. To recover a board, select a local JSON file (up to 10 MB), review the counts, and confirm. Recovery creates an independent board copy with the original internal IDs; existing boards are untouched. Files stay in the browser. Theme and current workspace selection are device preferences outside the backup.
+
+### Calendar planning and spreadsheet export
+
+Jump to a date to see its Monday–Sunday week. Below the calendar, select an existing undated task and a date to schedule it. The picker follows the current table, sprint, search and priority filters. Select All dates to include undated work. Open a scheduled task to change its due date. Saving a task outside active filters shows a confirmation explaining why it is hidden.
+
+Table and List offer **Export filtered CSV** for every matching row, in the displayed sort order. It includes title, status, priority, due date, label and sprint. Spreadsheet formula prefixes are neutralized. Files download locally; use Board backup for complete recovery. See the [feature comparison](docs/FEATURE_COMPARISON.md).
