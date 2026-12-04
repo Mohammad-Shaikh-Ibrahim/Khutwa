@@ -13,7 +13,7 @@ async function measure(dialog){
   try{for(const [width,height,lang] of [[1440,900,'en'],[390,844,'ar'],[844,390,'en']]){
     const p=await browser.newPage({viewport:{width,height},colorScheme:lang==='ar'?'dark':'light'})
     await p.addInitScript(l=>localStorage.setItem('khutwa.language',l),lang)
-    await p.goto(process.argv[2]??'http://localhost:4173/KhutwaBoard/')
+    await p.goto(process.argv[2]??'http://localhost:4173/Khutwa/')
     await p.locator('.hero button').click()
     const d=p.locator('dialog[open]'),field=d.locator('[name=title]')
     await expect(field).toBeFocused()

@@ -1,1 +1,26 @@
-{"name":"khutwa-board","private":true,"version":"1.0.0","type":"module","scripts":{"dev":"vite","build":"tsc --noEmit && vite build","test":"node --experimental-strip-types --test tests/*.test.ts","preview":"vite preview","lint":"oxlint --deny correctness src tests"},"dependencies":{"react":"19.3.1","react-dom":"19.3.1"},"devDependencies":{"@playwright/test":"1.65.2","@types/react":"19.3.3","@types/react-dom":"19.3.0","oxlint":"1.96.0","typescript":"7.0.2","vite":"8.4.1"}}
+{
+  "name": "khutwa-board",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "preview": "vite preview",
+    "lint": "oxlint --deny correctness src tests",
+    "postbuild": "node -e \"require('node:fs').copyFileSync('dist/index.html','dist/404.html')\""
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "oxlint": "1.96.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}

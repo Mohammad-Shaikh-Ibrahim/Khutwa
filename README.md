@@ -1,6 +1,6 @@
 # Khutwa | خطوة
 
-[Open the workspace](https://mohammad-shaikh-ibrahim.github.io/KhutwaBoard/)
+[Open the workspace](https://mohammad-shaikh-ibrahim.github.io/Khutwa/)
 
 Khutwa (خطوة) means “step.” This local-first task manager organizes work in three stages: Backlog, In progress and Completed. Open any task to edit its title, status, priority, due date or label. Deleting a task offers Undo. Search titles and labels, filter by priority, sort by deadline, priority or title, and switch between the board and list.
 
@@ -24,7 +24,7 @@ The domain model, sample data, date rules and migration are in [src/tasks.ts](sr
 
 ## GitHub Pages
 
-The Vite base matches the repository name, /KhutwaBoard/. Build with npm run build and publish the contents of dist to the root of the gh-pages branch. Keep source on main.
+The Vite base matches the repository name, /Khutwa/. Build with npm run build and publish the contents of dist to the root of the gh-pages branch. Keep source on main.
 
 ## Board controls
 

@@ -1,1 +1,1 @@
-export default { base: '/KhutwaBoard/' }
+export default { base: '/Khutwa/' }
