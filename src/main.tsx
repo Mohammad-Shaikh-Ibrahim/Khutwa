@@ -22,6 +22,7 @@ import Move from './features/board/Move'
 import Editor from './features/tasks/Editor'
 import {duplicateDraft,blocker,canDepend,day,load,metrics,moveTask,recurringTransitions,priorities,stages,storageKey,type Task} from './tasks'
 import './style.css'
+import './workspace-design.css'
 
 function App({board,table,controls,jump}:{jump:Jump|null;board:BoardInfo;table:TableInfo;controls:ReactNode}){
   const [profile,setProfile]=useState(false)
