@@ -104,3 +104,33 @@
   .workspace-content .board { grid-template-columns: minmax(0,1fr); }
   .workspace-content .boardhead { gap: var(--space-1); }
 }
+
+/* Keep view selection next to the heading and put task scope in one toolbar. */
+.workspace-content .boardhead{display:flex;justify-content:flex-start;align-items:center;gap:.65rem 1.15rem;border:0;padding:.8rem 0}
+.workspace-content .boardhead h2{flex:none;font-size:1.12rem}
+#root .boardhead .switch{margin:0;background:transparent;border-inline-start:1px solid var(--rule);padding-inline-start:.75rem;gap:.12rem}
+#root .boardhead .switch button{background:transparent;border:0;border-radius:0;border-bottom:2px solid transparent;color:var(--ink)}
+#root .boardhead .switch [aria-pressed=true]{border-bottom-color:var(--active);background:var(--tone);border-radius:5px 5px 0 0}
+.workspace-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .6rem;min-inline-size:0}
+.workspace-actions>button,.workspace-actions>.board-review>summary{font-size:.84rem;border:0;background:transparent;color:var(--ink);padding:.4rem .55rem;cursor:pointer}
+.workspace-actions>.board-review{padding:0;margin:0;border:0}
+.workspace-actions:has(.board-review[open]){flex:1 1 100%}
+.workspace-actions>.board-review[open]{flex:1 0 100%;padding:var(--space-2);border:var(--panel-edge);border-radius:var(--panel-radius)}
+.workspace-content .sprints{margin:0 0 1rem;padding:0;border:0}
+.scope-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:.7rem 1rem;padding:.75rem;background:var(--panel-tint);border:var(--panel-edge);border-radius:var(--panel-radius)}
+.scope-toolbar .sprintbar,.workspace-content .scope-toolbar .tools{display:flex;align-items:end;flex-wrap:wrap;gap:.65rem;margin:0;padding:0;border:0}
+.scope-toolbar .sprintbar{padding-inline-end:.85rem;border-inline-end:var(--panel-edge)}
+.scope-toolbar .tools label:has(input[type=search]){order:-1;flex:1 1 12rem}.scope-toolbar .tools{flex:1}.scope-toolbar .tools label:has(input[type=checkbox]){order:2}
+.scope-toolbar .tools select{min-width:8rem}.scope-toolbar .tools input[type=search]{width:100%;margin:0}
+.workspace-rail .rail-context{display:flex;align-items:center;gap:.7rem;padding-block-end:1rem}.rail-context small,.rail-context strong{display:block}.rail-context strong{overflow-wrap:anywhere}.rail-context small{font-size:.75rem}.rail-context img{flex:none}
+#root .workspace-rail .board-index,#root .workspace-rail .rail-table{position:relative;padding-top:.5rem}
+#root .workspace-rail .rail-add{position:absolute;inset-inline-end:0;top:0;font-size:1.25rem;min-height:30px;min-width:32px;padding:0;background:transparent;border:0}
+.workspace-rail .board-index>strong,.rail-table label{padding-inline-end:2.25rem}
+#root .workspace-rail .board-index button:not(.rail-add){border:0;background:transparent;padding-inline-start:.8rem;text-align:start}
+#root .workspace-rail .board-index button[aria-current=page]{background:var(--tone);box-shadow:inset 0 -1px var(--rule);font-weight:750}
+#root .workspace-rail .board-index button:not(.rail-add)::before{content:'▦';margin-inline-end:.6rem}
+#root .workspace-rail .rail-links{display:grid;grid-template-columns:1fr;gap:0;border:0;padding:0}
+#root .rail-links>button,#root .rail-links>details>summary{text-align:start;background:transparent;border:0;padding:.5rem .7rem;font-weight:550}
+#root .rail-links>button:hover,#root .rail-links>details>summary:hover{background:var(--tone)}
+@container workspace (max-width:56rem){.scope-toolbar .sprintbar{border:0}.workspace-content .scope-toolbar .tools{flex:1 0 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.scope-toolbar .tools select{min-width:0}.scope-toolbar .tools label:has(input[type=search]){grid-column:1/-1}}
+@container workspace (max-width:36rem){#root .boardhead .switch{flex-basis:100%;padding:0;border:0}.workspace-actions{gap:.25rem}.scope-toolbar{padding:.65rem}}
